@@ -42,6 +42,7 @@ a { color: inherit; text-decoration: none; }
 .hero { padding: 56px 0 40px; }
 .hero .wrap { display: grid; grid-template-columns: 240px 1fr; gap: 44px; align-items: center; }
 .eyebrow { font-size: 17px; font-weight: 700; color: var(--blue); margin-bottom: 14px; }
+.lede, .fact strong, .card p { text-wrap: pretty; }
 .hero h1 { font-size: 52px; line-height: 1.25; font-weight: 800; letter-spacing: -.035em; }
 .hero h1 small { font-size: 26px; font-weight: 700; color: var(--g500); margin-left: 6px; letter-spacing: -.02em; }
 .lede { margin-top: 20px; font-size: 20px; line-height: 1.65; color: var(--g700); }
@@ -72,39 +73,56 @@ a { color: inherit; text-decoration: none; }
 .fact strong { display: block; margin-top: 8px; font-size: 18px; line-height: 1.4; font-weight: 700; letter-spacing: -.02em; }
 
 /* ---------- 섹션 공통 ---------- */
-section.block { padding: 64px 0 24px; }
+section.block { padding: 64px 0 24px; scroll-margin-top: 40px; }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; }
 .sec-head h2 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
 .sec-head a { font-size: 16px; font-weight: 600; color: var(--blue); }
 
-/* ---------- 경력 타임라인: 가운데 세로 바, 왼쪽 학업·개발 / 오른쪽 음악·영상, 위가 최근 ---------- */
-.tl { position: relative; }
-.tl::before { content: ""; position: absolute; top: 44px; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--g200); }
-.tl-head, .tl-year { display: grid; grid-template-columns: 1fr 72px 1fr; }
-.tl-head { margin-bottom: 8px; font-size: 15px; font-weight: 700; color: var(--g500); }
-.tl-head span:first-child { text-align: right; }
-.tl-year { padding: 16px 0; }
-.tl-mark { position: relative; display: flex; justify-content: center; }
-.tl-mark span {
-  position: sticky; top: 72px; height: 32px; padding: 0 12px; border-radius: 16px;
-  display: inline-flex; align-items: center; font-size: 15px; font-weight: 800;
-  background: var(--g900); color: #fff;
+/* ---------- 경력 타임라인: 세로축 = 실제 시간(반달 = 1행, 위가 최근), 블록 높이 = 기간 ----------
+   왼쪽 학업·개발 / 오른쪽 음악·영상. 오래 이어지는 활동은 축 옆 좁은 "레일"(세로 글씨). */
+.tl-head { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 15px; font-weight: 700; color: var(--g500); }
+.tl-head span:first-child::before { content: "← "; }
+.tl-head span:last-child::after { content: " →"; }
+.tl-grid {
+  position: relative; display: grid; column-gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 30px 30px 30px 64px 30px 30px 30px minmax(0, 1fr);
+  grid-template-rows: repeat(var(--rows), minmax(9px, auto));
 }
-.tl-col { display: flex; flex-direction: column; gap: 12px; }
+.tl-grid::before { content: ""; grid-column: 5; grid-row: 1 / -1; justify-self: center; width: 2px; background: var(--g200); }
+.tl-y { grid-column: 1 / -1; border-top: 1px dashed var(--g200); display: flex; justify-content: center; pointer-events: none; }
+.tl-y span {
+  position: relative; top: -14px; height: 28px; padding: 0 11px; border-radius: 14px;
+  display: inline-flex; align-items: center; font-size: 14px; font-weight: 800; background: var(--g900); color: #fff;
+}
 .ev {
-  display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start;
-  padding: 18px; border-radius: 18px; background: var(--g50); border: 1px solid var(--g100);
+  position: relative; z-index: 1; margin: 3px 0;
+  display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; align-content: start;
+  padding: 14px 16px; border-radius: 16px; background: var(--g50); border: 1px solid var(--g100);
 }
-.right .ev { border-left: 3px solid #b197fc; }
-.left .ev { border-right: 3px solid var(--blue); }
+.ev.left { border-right: 3px solid var(--blue); }
+.ev.right { border-left: 3px solid #b197fc; }
 .ev time { font-size: 13px; font-weight: 600; color: var(--g500); font-variant-numeric: tabular-nums; }
-.org { width: 40px; height: 40px; border-radius: 12px; object-fit: contain; background: #fff; border: 1px solid var(--g100); }
-.org.txt { display: grid; place-items: center; font-size: 15px; font-weight: 800; color: var(--blue); background: var(--blue-weak); border: 0; }
-.ev h3 { margin-top: 2px; font-size: 17px; font-weight: 700; letter-spacing: -.02em; line-height: 1.45; }
+.org { width: 36px; height: 36px; border-radius: 10px; object-fit: contain; background: #fff; border: 1px solid var(--g100); }
+.org.txt { display: grid; place-items: center; font-size: 14px; font-weight: 800; color: var(--blue); background: var(--blue-weak); border: 0; }
+.ev h3 { margin-top: 1px; font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.45; text-wrap: balance; }
 .ev h3 a { text-decoration: underline; text-decoration-color: var(--g200); text-underline-offset: 4px; text-decoration-thickness: 2px; }
 .ev h3 a:hover { color: var(--blue); text-decoration-color: var(--blue); }
-.ev p { margin-top: 2px; font-size: 14px; color: var(--g700); line-height: 1.55; }
+.ev p { margin-top: 2px; font-size: 14px; color: var(--g700); line-height: 1.55; text-wrap: pretty; }
 .ev .acts { margin-top: 10px; }
+.nw { white-space: nowrap; }
+/* 레일: 기간 내내 이어지는 좁은 막대, 로고 + 세로 제목 */
+.ev.rail {
+  grid-template-columns: 1fr; justify-items: center; gap: 8px; padding: 6px 0; border-radius: 15px;
+  border: 0; background: var(--blue-weak); color: var(--blue);
+}
+.ev.rail.right { background: #f3ebff; color: #7c4dde; }
+.ev.rail .org { width: 24px; height: 24px; border-radius: 7px; }
+.ev.rail > div { writing-mode: vertical-rl; }
+.ev.rail time, .ev.rail p, .ev.rail .acts { display: none; }
+.ev.rail h3 { margin: 0; font-size: 13px; line-height: 1; white-space: nowrap; color: inherit; text-wrap: nowrap; }
+.ev.rail h3 a { text-decoration: none; }
+.ev.rail:hover { z-index: 2; }
+.acts { margin-top: 10px; }
 .acts { display: flex; gap: 6px; }
 .ic {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
@@ -161,9 +179,18 @@ footer a:hover { color: var(--g900); }
   .lede { font-size: 17px; }
   .facts { grid-template-columns: repeat(2, 1fr); }
   .project-grid { grid-template-columns: 1fr; }
-  .tl::before, .tl-head { display: none; }
-  .tl-year { grid-template-columns: 1fr; gap: 12px; }
-  .tl-mark { order: -1; justify-content: flex-start; }
+  .tl-head, .tl-y, .tl-grid::before { display: none; }
+  .tl-grid { display: flex; flex-direction: column; gap: 10px; }
+  .ev { margin: 0; }
+  .ev.rail { display: grid; grid-template-columns: 36px 1fr; justify-items: stretch; gap: 12px; padding: 14px 16px; background: var(--g50); color: inherit; border: 1px solid var(--g100); }
+  .ev.rail.left { border-right: 3px solid var(--blue); }
+  .ev.rail.right { border-left: 3px solid #b197fc; }
+  .ev.rail .org { width: 36px; height: 36px; border-radius: 10px; }
+  .ev.rail > div { writing-mode: horizontal-tb; }
+  .ev.rail time, .ev.rail p { display: block; }
+  .ev.rail .acts { display: flex; }
+  .ev.rail h3 { font-size: 16px; line-height: 1.45; white-space: normal; text-wrap: balance; }
+  .eyebrow span { display: block; }
   .nav-links .hide-sm { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
