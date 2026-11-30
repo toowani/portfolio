@@ -93,7 +93,7 @@
     .then(renderAuth)
     .catch(function () { renderAuth(null); });
 
-  fetch("projects.json")
+  fetch("projects.json", { cache: "no-cache" }) // 목록 변경이 바로 보이도록 매번 재검증
     .then(function (r) { return r.json(); })
     .then(function (list) {
       var grid = $("#project-grid");
