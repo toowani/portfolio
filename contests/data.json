@@ -1,34 +1,34 @@
 {
- "generatedAt": "2026-11-29T20:34:02.262Z",
+ "generatedAt": "2026-11-30T08:26:51.374Z",
  "today": "2026-11-30",
  "sources": {
   "linkareer": {
    "ok": true,
-   "count": 42,
-   "fetchedAt": "2026-11-29T20:34:02.036Z"
+   "count": 41,
+   "fetchedAt": "2026-11-30T08:26:51.147Z"
   },
   "hola": {
    "ok": true,
    "count": 33,
-   "fetchedAt": "2026-11-29T20:34:02.036Z"
+   "fetchedAt": "2026-11-30T08:26:51.147Z"
   },
   "wevity": {
    "ok": true,
-   "count": 35,
-   "fetchedAt": "2026-11-29T20:34:02.036Z"
+   "count": 37,
+   "fetchedAt": "2026-11-30T08:26:51.147Z"
   },
   "devevent": {
    "ok": true,
    "count": 27,
-   "fetchedAt": "2026-11-29T20:34:02.036Z"
+   "fetchedAt": "2026-11-30T08:26:51.147Z"
   },
   "kstartup": {
    "ok": true,
    "count": 4,
-   "fetchedAt": "2026-11-29T20:34:02.036Z"
+   "fetchedAt": "2026-11-30T08:26:51.147Z"
   }
  },
- "count": 89,
+ "count": 90,
  "items": [
   {
    "id": "hola:6aff142941142deba627931a",
@@ -234,36 +234,6 @@
    "reasonText": "'울산' 지역 한정으로 보여요."
   },
   {
-   "id": "linkareer:363787",
-   "source": "linkareer",
-   "title": "[공모전 TALK] AI 숏폼으로 상금 도전! 귀뚜라미 챌린지",
-   "host": "귀뚜라미",
-   "url": "https://linkareer.com/activity/363787",
-   "officialUrl": "https://krb.co.kr/",
-   "applyStart": "2026-11-11",
-   "applyEnd": "2026-11-30",
-   "postedAt": "2026-11-12",
-   "prize": null,
-   "place": null,
-   "target": "대상 제한 없음",
-   "sourceCategory": "사진/영상/UCC, 기획/아이디어",
-   "tags": [
-    "ai",
-    "dev",
-    "video"
-   ],
-   "sources": [
-    {
-     "source": "linkareer",
-     "url": "https://linkareer.com/activity/363787"
-    }
-   ],
-   "firstSeen": "2026-11-29",
-   "grade": "추천",
-   "reasonTags": [],
-   "reasonText": "관심 분야(숏폼·AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
-  },
-  {
    "id": "linkareer:364102",
    "source": "linkareer",
    "title": "[대전] 글로벌 스타트업 브릿지 2026 - 한국인 학생 × 외국인 유학생 공동창업 데모데이 참가팀 모집",
@@ -402,7 +372,7 @@
    "officialUrl": "https://krb.co.kr/",
    "applyStart": "2026-11-11",
    "applyEnd": "2026-11-30",
-   "postedAt": "2026-11-11",
+   "postedAt": null,
    "prize": "1천만원이하 · 1등 100만원",
    "place": null,
    "target": "제한없음",
@@ -413,10 +383,6 @@
     "video"
    ],
    "sources": [
-    {
-     "source": "linkareer",
-     "url": "https://linkareer.com/activity/363760"
-    },
     {
      "source": "wevity",
      "url": "https://www.wevity.com/?c=find&s=1&gub=1&gbn=view&ix=112307",
@@ -999,6 +965,35 @@
    "reasonText": "관심 분야(AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
   },
   {
+   "id": "linkareer:367871",
+   "source": "linkareer",
+   "title": "2026 K-스타트업 그랜드챌린지 (KSGC) COMEUP 데모데이",
+   "host": "중소벤처기업부",
+   "url": "https://linkareer.com/activity/367871",
+   "officialUrl": "https://ksgc.global/",
+   "applyStart": "2026-11-25",
+   "applyEnd": "2026-12-04",
+   "postedAt": "2026-11-30",
+   "prize": null,
+   "place": null,
+   "target": "대상 제한 없음",
+   "sourceCategory": "기획/아이디어",
+   "tags": [
+    "dev",
+    "startup"
+   ],
+   "sources": [
+    {
+     "source": "linkareer",
+     "url": "https://linkareer.com/activity/367871"
+    }
+   ],
+   "firstSeen": "2026-11-30",
+   "grade": "추천",
+   "reasonTags": [],
+   "reasonText": "자격 조건에 걸리는 내용이 안 보여요."
+  },
+  {
    "id": "kstartup:179841",
    "source": "kstartup",
    "title": "2026년 초기창업패키지 로켓십 IR 경진대회 참가기업 모집 (4회차: 자율 분야)",
@@ -1108,63 +1103,28 @@
    "reasonText": "관심 분야(AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
   },
   {
-   "id": "linkareer:363957",
-   "source": "linkareer",
+   "id": "hola:6aff13fe41142deba62792b2",
+   "source": "hola",
    "title": "서울 로컬브랜드 AI 기반 콘텐츠 마케팅 공모전",
-   "host": "한국에스엔에스인재개발원",
-   "url": "https://linkareer.com/activity/363957",
+   "host": "김두환",
+   "url": "https://holaworld.io/hola-it/6aff13fe41142deba62792b2",
    "officialUrl": "https://event-us.kr/sns2/event/140415",
-   "applyStart": "2026-11-13",
+   "applyStart": "2026-11-17",
    "applyEnd": "2026-12-04",
-   "postedAt": "2026-11-12",
-   "prize": null,
-   "place": "온라인",
-   "target": "대학생, 직장인/일반인",
-   "sourceCategory": "광고/마케팅, 사진/영상/UCC",
-   "tags": [
-    "ai",
-    "video"
-   ],
-   "sources": [
-    {
-     "source": "linkareer",
-     "url": "https://linkareer.com/activity/363957"
-    },
-    {
-     "source": "hola",
-     "url": "https://holaworld.io/hola-it/6aff13fe41142deba62792b2"
-    }
-   ],
    "eventStart": "2026-11-17",
    "eventEnd": "2026-12-04",
-   "firstSeen": "2026-11-29",
-   "grade": "비추천",
-   "reasonTags": [
-    "지역 불가"
-   ],
-   "reasonText": "'서울' 지역 한정으로 보여요."
-  },
-  {
-   "id": "linkareer:363649",
-   "source": "linkareer",
-   "title": "제2회 저상버스 인식개선 사진·AI 이미지 공모전",
-   "host": "부산뇌병변복지관",
-   "url": "https://linkareer.com/activity/363649",
-   "officialUrl": "http://busancp.or.kr/%EB%B3%B5%EC%A7%80%EA%B4%80-%EC%86%8C%EC%8B%9D/%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD/?no=6276",
-   "applyStart": "2026-11-04",
-   "applyEnd": "2026-12-04",
-   "postedAt": "2026-11-11",
+   "postedAt": "2026-11-20",
    "prize": null,
-   "place": null,
-   "target": "대상 제한 없음",
-   "sourceCategory": "기획/아이디어",
+   "place": "온라인",
+   "target": null,
+   "sourceCategory": "공모전",
    "tags": [
     "ai"
    ],
    "sources": [
     {
-     "source": "linkareer",
-     "url": "https://linkareer.com/activity/363649"
+     "source": "hola",
+     "url": "https://holaworld.io/hola-it/6aff13fe41142deba62792b2"
     }
    ],
    "firstSeen": "2026-11-30",
@@ -1172,7 +1132,7 @@
    "reasonTags": [
     "지역 불가"
    ],
-   "reasonText": "'부산' 지역 한정으로 보여요."
+   "reasonText": "'서울' 지역 한정으로 보여요."
   },
   {
    "id": "hola:6b0972e5bd87a98d67156dbd",
@@ -1238,6 +1198,34 @@
    "grade": "추천",
    "reasonTags": [],
    "reasonText": "자격 조건에 걸리는 내용이 안 보여요."
+  },
+  {
+   "id": "linkareer:367661",
+   "source": "linkareer",
+   "title": "YAPP × 구름 2026 얍커톤",
+   "host": "YAPP",
+   "url": "https://linkareer.com/activity/367661",
+   "officialUrl": "https://www.yapp.co.kr/hackathon",
+   "applyStart": "2026-11-28",
+   "applyEnd": "2026-12-05",
+   "postedAt": "2026-11-29",
+   "prize": null,
+   "place": null,
+   "target": "대상 제한 없음",
+   "sourceCategory": "기획/아이디어, 창업",
+   "tags": [
+    "startup"
+   ],
+   "sources": [
+    {
+     "source": "linkareer",
+     "url": "https://linkareer.com/activity/367661"
+    }
+   ],
+   "firstSeen": "2026-11-30",
+   "grade": "추천",
+   "reasonTags": [],
+   "reasonText": "관심 분야(창업)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
   },
   {
    "id": "wevity:112565",
@@ -1771,7 +1759,7 @@
    "title": "2026 비 마이 에이전트(Be My Agent) 공모전",
    "host": "과학기술정보통신부",
    "url": "https://linkareer.com/activity/367616",
-   "officialUrl": "https://aifactory.space/ko/competitions/9323",
+   "officialUrl": "https://aifactory.space/ko",
    "applyStart": "2026-11-27",
    "applyEnd": "2026-12-11",
    "postedAt": "2026-11-27",
@@ -1786,6 +1774,10 @@
     {
      "source": "linkareer",
      "url": "https://linkareer.com/activity/367616"
+    },
+    {
+     "source": "linkareer",
+     "url": "https://linkareer.com/activity/367521"
     },
     {
      "source": "hola",
@@ -1945,33 +1937,62 @@
    "reasonText": "자격 조건에 걸리는 내용이 안 보여요."
   },
   {
-   "id": "linkareer:363775",
+   "id": "linkareer:367572",
    "source": "linkareer",
-   "title": "2026년 제3회 AMT AI 작곡대회 – KILLING DANCE 챌린지",
-   "host": "주식회사 프롬프트뱅크",
-   "url": "https://linkareer.com/activity/363775",
-   "officialUrl": null,
-   "applyStart": "2026-11-11",
-   "applyEnd": "2026-12-13",
-   "postedAt": "2026-11-11",
+   "title": "[대상 100만원]   ⌜AI 안씀 공모전⌟ ✏️이번만큼은 '직접' 써볼게",
+   "host": "theloginlab | 로그인 연구소",
+   "url": "https://linkareer.com/activity/367572",
+   "officialUrl": "https://theloginlab.co.kr",
+   "applyStart": "2026-11-17",
+   "applyEnd": "2026-12-12",
+   "postedAt": "2026-11-27",
    "prize": null,
    "place": null,
-   "target": "대상 제한 없음",
-   "sourceCategory": "예체능/패션",
+   "target": "대학생",
+   "sourceCategory": "기획/아이디어, 네이밍/슬로건",
    "tags": [
+    "ai"
+   ],
+   "sources": [
+    {
+     "source": "linkareer",
+     "url": "https://linkareer.com/activity/367572"
+    }
+   ],
+   "firstSeen": "2026-11-30",
+   "grade": "추천",
+   "reasonTags": [],
+   "reasonText": "관심 분야(AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
+  },
+  {
+   "id": "linkareer:367844",
+   "source": "linkareer",
+   "title": "[짓다 해커톤] NEXT GEUMSAN 중부대 AI 해커톤 12/15~16",
+   "host": "팀모노리스",
+   "url": "https://linkareer.com/activity/367844",
+   "officialUrl": "https://landing.jitda.io",
+   "applyStart": "2026-11-30",
+   "applyEnd": "2026-12-13",
+   "postedAt": "2026-11-30",
+   "prize": null,
+   "place": null,
+   "target": "대학생, 직장인/일반인",
+   "sourceCategory": "기획/아이디어, 창업",
+   "tags": [
+    "startup",
     "ai",
     "dev"
    ],
    "sources": [
     {
      "source": "linkareer",
-     "url": "https://linkareer.com/activity/363775"
+     "url": "https://linkareer.com/activity/367844"
     }
    ],
    "firstSeen": "2026-11-30",
    "grade": "추천",
    "reasonTags": [],
-   "reasonText": "관심 분야(작곡·AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
+   "reasonText": "관심 분야(AI·해커톤)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
   },
   {
    "id": "wevity:112505",
@@ -2140,6 +2161,48 @@
    "reasonText": "관심 분야(AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
   },
   {
+   "id": "wevity:112632",
+   "source": "wevity",
+   "title": "상상초월 무비대작전 - 제1회 RAYPLE AI 콘텐츠 공모전",
+   "host": "주식회사 님에이아이(서비스명 : 레이플 RAYPLE)",
+   "url": "https://www.wevity.com/?c=find&s=1&gub=1&gbn=view&ix=112632",
+   "officialUrl": "https://rayple.ai/contest",
+   "applyStart": "2026-11-27",
+   "applyEnd": "2026-12-15",
+   "postedAt": "2026-11-30",
+   "prize": "1천만원이하 · 1등 100만원",
+   "place": null,
+   "target": "일반인, 대학생, 청소년",
+   "sourceCategory": "영상/UCC/사진",
+   "tags": [
+    "ai",
+    "video"
+   ],
+   "sources": [
+    {
+     "source": "linkareer",
+     "url": "https://linkareer.com/activity/367864"
+    },
+    {
+     "source": "wevity",
+     "url": "https://www.wevity.com/?c=find&s=1&gub=1&gbn=view&ix=112632",
+     "_detail": {
+      "applyStart": "2026-11-27",
+      "applyEnd": "2026-12-15",
+      "prize": "1천만원이하 · 1등 100만원",
+      "officialUrl": "https://rayple.ai/contest",
+      "target": "일반인, 대학생, 청소년"
+     }
+    }
+   ],
+   "firstSeen": "2026-11-30",
+   "grade": "비추천",
+   "reasonTags": [
+    "대상 불가"
+   ],
+   "reasonText": "'청소년' 조건이라 지원 대상이 아니에요."
+  },
+  {
    "id": "linkareer:367212",
    "source": "linkareer",
    "title": "숏만연구소X칼로데이터 AI 제품광고 공모전",
@@ -2175,7 +2238,7 @@
   {
    "id": "wevity:112528",
    "source": "wevity",
-   "title": "제1회 AI 영상 공모전 (AI가 상상하는 중국)",
+   "title": "제1회 AI 영상 공모전 (AI가 상상하는 중국) (내용변경)",
    "host": "공자아카데미㈜",
    "url": "https://www.wevity.com/?c=find&s=1&gub=1&gbn=view&ix=112528",
    "officialUrl": "https://www.kongzi.co.kr/?c1=2&c2=1511&uid=1497",
@@ -2241,19 +2304,19 @@
    "reasonText": "관심 분야(창업)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
   },
   {
-   "id": "linkareer:367363",
-   "source": "linkareer",
+   "id": "wevity:112629",
+   "source": "wevity",
    "title": "[YBM] 수능 영어 부스터 AI영상 공모전",
-   "host": "주식회사 와이비엠",
-   "url": "https://linkareer.com/activity/367363",
-   "officialUrl": "https://www.ybmbooksam.com/s/i7l",
+   "host": "YBM]",
+   "url": "https://www.wevity.com/?c=find&s=1&gub=1&gbn=view&ix=112629",
+   "officialUrl": "https://www.ybmbooksam.com/s/i8g",
    "applyStart": "2026-11-26",
    "applyEnd": "2026-12-20",
    "postedAt": "2026-11-26",
-   "prize": null,
+   "prize": "1천만원이하 · 1등 100만원",
    "place": null,
-   "target": "대상 제한 없음",
-   "sourceCategory": "사진/영상/UCC, 기획/아이디어",
+   "target": "일반인, 대학생, 청소년",
+   "sourceCategory": "영상/UCC/사진",
    "tags": [
     "ai",
     "video"
@@ -2262,12 +2325,25 @@
     {
      "source": "linkareer",
      "url": "https://linkareer.com/activity/367363"
+    },
+    {
+     "source": "wevity",
+     "url": "https://www.wevity.com/?c=find&s=1&gub=1&gbn=view&ix=112629",
+     "_detail": {
+      "applyStart": "2026-11-26",
+      "applyEnd": "2026-12-20",
+      "prize": "1천만원이하 · 1등 100만원",
+      "officialUrl": "https://www.ybmbooksam.com/s/i8g",
+      "target": "일반인, 대학생, 청소년"
+     }
     }
    ],
-   "firstSeen": "2026-11-27",
-   "grade": "추천",
-   "reasonTags": [],
-   "reasonText": "관심 분야(AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
+   "firstSeen": "2026-11-30",
+   "grade": "비추천",
+   "reasonTags": [
+    "대상 불가"
+   ],
+   "reasonText": "'청소년' 조건이라 지원 대상이 아니에요."
   },
   {
    "id": "linkareer:365707",
@@ -2989,37 +3065,6 @@
    "grade": "추천",
    "reasonTags": [],
    "reasonText": "관심 분야(AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
-  },
-  {
-   "id": "linkareer:366078",
-   "source": "linkareer",
-   "title": "제1회 멜로이 대학생 AI 채팅 콘텐츠 공모전",
-   "host": "네오사피엔스 주식회사",
-   "url": "https://linkareer.com/activity/366078",
-   "officialUrl": "https://melloy.io",
-   "applyStart": "2026-12-01",
-   "applyEnd": "2027-01-10",
-   "postedAt": "2026-11-20",
-   "prize": null,
-   "place": null,
-   "target": "대학생",
-   "sourceCategory": "문학/시나리오, 기획/아이디어",
-   "tags": [
-    "ai",
-    "video"
-   ],
-   "sources": [
-    {
-     "source": "linkareer",
-     "url": "https://linkareer.com/activity/366078"
-    }
-   ],
-   "firstSeen": "2026-11-23",
-   "grade": "확인 필요",
-   "reasonTags": [
-    "분야 확인 필요"
-   ],
-   "reasonText": "'문학' 키워드가 있지만 관심 분야 키워드도 같이 있어요."
   },
   {
    "id": "wevity:112066",
