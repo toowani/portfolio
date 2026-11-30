@@ -1,30 +1,11 @@
 /* ============================================================
    WANI.SYS — PROJECT HUB CONTROLLER
-   projects.json을 읽어 카드 그리드를 그리고, 테마를 토글합니다.
-   마크업은 party4life의 .entry-card 구조를 따른다.
+   projects.json을 읽어 카드 그리드를 그리고, 로그인 상태를 표시합니다.
    ============================================================ */
 (function () {
   "use strict";
 
   var $ = function (s) { return document.querySelector(s); };
-  var body = document.body;
-
-  /* ---------- 라이트/다크 테마 ---------- */
-  var theme = localStorage.getItem("wani-hub-theme") || "dark";
-  if (theme === "light") body.dataset.theme = "light";
-
-  var themeBtn = $("#btn-theme");
-  function syncThemeBtn() {
-    themeBtn.textContent = theme === "light" ? "◐ Dark" : "◐ Light";
-  }
-  syncThemeBtn();
-  themeBtn.addEventListener("click", function () {
-    theme = theme === "dark" ? "light" : "dark";
-    localStorage.setItem("wani-hub-theme", theme);
-    if (theme === "light") body.dataset.theme = "light";
-    else delete body.dataset.theme;
-    syncThemeBtn();
-  });
 
   /* ---------- 프로젝트 카드 렌더 ---------- */
   // status(live/dev)와 access(public/private)는 서로 다른 축이라 분리한다
@@ -44,27 +25,49 @@
     // private이어도 링크는 살려둔다 — 차단 여부는 목적지 사이트가
     // auth.toowani.com/authorize로 직접 판단한다(허브는 판단하지 않음).
     // 배지는 안내일 뿐이다.
-    var a = el("a", "entry-card" + (locked ? " locked" : ""));
+    var a = el("a", "card");
     a.href = p.url;
     if (!/^https?:\/\/toowani\.com\//.test(p.url)) { a.target = "_blank"; a.rel = "noopener"; }
 
-    var numRow = el("div", "num-row");
-    numRow.appendChild(el("span", "num", String(i + 1).padStart(2, "0")));
-    if (p.status === "dev") numRow.appendChild(el("span", "badge badge-dev", STATUS_LABEL.dev));
-    if (locked) numRow.appendChild(el("span", "badge badge-private", "🔒 " + ACCESS_LABEL.private));
-    a.appendChild(numRow);
-
-    a.appendChild(el("h2", "gothic", p.name || "?"));
+    var badges = el("div", "badges");
+    if (p.status === "dev") badges.appendChild(el("span", "tag etc", STATUS_LABEL.dev));
+    if (locked) badges.appendChild(el("span", "tag dev", "🔒 " + ACCESS_LABEL.private));
+    a.appendChild(badges);
+    a.appendChild(el("h3", null, p.name || "?"));
     a.appendChild(el("p", null, p.description || ""));
-
-    if (p.tags && p.tags.length) {
-      var tags = el("div", "tags");
-      p.tags.forEach(function (t) { tags.appendChild(el("span", null, t)); });
-      a.appendChild(tags);
-    }
-    a.appendChild(el("span", "cta", "Enter →"));
+    a.appendChild(el("span", "more", "바로가기 →"));
     return a;
   }
+
+  /* ---------- 경력 사진 팝업 (<dialog>: Esc·포커스 관리는 브라우저가 처리) ---------- */
+  var viewer = $("#viewer"), vImg = $("#viewer-img"), vCount = $("#viewer-count");
+  var shots = [], at = 0;
+  function show(i) {
+    at = (i + shots.length) % shots.length;
+    vImg.src = "assets/proof/" + shots[at];
+    vCount.textContent = (at + 1) + " / " + shots.length;
+  }
+  document.querySelectorAll("[data-proof]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      shots = b.dataset.proof.split("|");
+      $("#viewer-title").textContent = b.dataset.title;
+      vImg.alt = b.dataset.title;
+      $(".viewer-nav").hidden = shots.length < 2;
+      show(0);
+      viewer.showModal();
+    });
+  });
+  $("#viewer-prev").addEventListener("click", function () { show(at - 1); });
+  $("#viewer-next").addEventListener("click", function () { show(at + 1); });
+  $("#viewer-close").addEventListener("click", function () { viewer.close(); });
+  viewer.addEventListener("click", function (e) { // 바깥(배경) 클릭 시 닫기 — 패딩 클릭은 무시
+    var r = viewer.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) viewer.close();
+  });
+  viewer.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") show(at - 1);
+    if (e.key === "ArrowRight") show(at + 1);
+  });
 
   /* ---------- 로그인 상태 (C 패턴, auth-design.md 9절) ---------- */
   var authWidget = $("#auth-widget");

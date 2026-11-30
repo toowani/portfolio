@@ -7,9 +7,13 @@
 ## 파일 구조
 
 ```
-index.html          허브 페이지 뼈대 (site-header / hero / 프로젝트 카드 / 푸터) — p4l.toowani.com 룩
-css/style.css        ★ 스타일 전체 + hub 전용 테마 토큰(:root — 연한 초록 강조, 다크·라이트). contests·privacy도 이 파일을 베이스로 씀
-js/hub.js             ★ projects.json을 읽어 카드 렌더 + 테마 토글 + 로그인 상태(C 패턴) + 옛 CV 딥링크 리다이렉트
+index.html          랜딩 — 프로필 사진·이름·소셜 링크 / 요약 카드 / 경력 타임라인(직접 작성) / 프로젝트 카드 — toss.tech 톤
+css/landing.css      ★ index.html 전용 스타일 (흰 바탕, Pretendard, 라이트 전용)
+assets/profile-cutout.png  프로필 사진(누끼)
+assets/logos/        경력 옆 학교·기관 로고
+assets/proof/        경력 사진 팝업용 이미지 (얼굴 모자이크본만, 메타데이터 제거 후 넣을 것)
+css/style.css        contests·privacy용 스타일 (index.html은 더 이상 안 씀)
+js/hub.js             ★ projects.json을 읽어 카드 렌더 + 로그인 상태(C 패턴)
 projects.json        ★ 프로젝트 목록 데이터 — 이 파일만 고치면 카드가 바뀝니다
 shared/topbar.js     다른 서브도메인이 <script> 한 줄로 삽입하는 공통 상단바 (아래 "shared/" 절 참고)
 shared/tokens.css    공통 디자인 토큰(CSS 변수) — hub 자신도 이 파일을 씀

@@ -1,0 +1,162 @@
+/* toowani.com 랜딩 — toss.tech 톤 (흰 바탕 · 큰 굵은 타이포 · 회색 위계 · 파란 포인트)
+   contests/privacy는 style.css를 그대로 쓰므로 이 파일은 index.html 전용 */
+:root {
+  --blue: #3182f6;
+  --blue-weak: #e8f3ff;
+  --g900: #191f28;
+  --g700: #4e5968;
+  --g500: #8b95a1;
+  --g200: #e5e8eb;
+  --g100: #f2f4f6;
+  --g50: #f9fafb;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif;
+  color: var(--g900);
+  background: #fff;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+/* ---------- 헤더 ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(255, 255, 255, .9);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--g100);
+}
+.nav .wrap { height: 60px; display: flex; align-items: center; justify-content: space-between; }
+.logo { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+.logo b { color: var(--blue); }
+.nav-links { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; color: var(--g700); }
+.nav-links a { padding: 8px 12px; border-radius: 8px; transition: background .15s; }
+.nav-links a:hover { background: var(--g100); color: var(--g900); }
+.auth-widget { display: flex; gap: 4px; align-items: center; }
+.auth-name { font-size: 14px; color: var(--g500); padding: 0 4px; }
+
+/* ---------- 히어로: 사진 + 이름 + 링크 ---------- */
+.hero { padding: 56px 0 40px; }
+.hero .wrap { display: grid; grid-template-columns: 240px 1fr; gap: 44px; align-items: center; }
+.eyebrow { font-size: 17px; font-weight: 700; color: var(--blue); margin-bottom: 14px; }
+.hero h1 { font-size: 52px; line-height: 1.25; font-weight: 800; letter-spacing: -.035em; }
+.hero h1 small { font-size: 26px; font-weight: 700; color: var(--g500); margin-left: 6px; letter-spacing: -.02em; }
+.lede { margin-top: 20px; font-size: 20px; line-height: 1.65; color: var(--g700); }
+.photo-box {
+  width: 240px; aspect-ratio: 1; border-radius: 32px; overflow: hidden;
+  background: linear-gradient(160deg, #dbeaff 0%, #f2f4f6 70%);
+}
+.photo-box img { width: 100%; height: 100%; object-fit: cover; object-position: center 8%; display: block; }
+
+.mail { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 17px; font-weight: 600; color: var(--blue); }
+.mail svg { width: 20px; height: 20px; }
+.mail:hover { text-decoration: underline; text-underline-offset: 4px; }
+.socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 46px; padding: 0 14px; border: 0; border-radius: 14px; cursor: pointer;
+  font-size: 15px; font-weight: 700;
+  background: var(--g100); color: var(--g900);
+  transition: background .15s, transform .1s;
+}
+.btn:hover { background: var(--g200); }
+.btn:active { transform: scale(.97); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn.primary:hover { background: #1b64da; }
+
+/* ---------- 지금 하는 일: 요약 카드 ---------- */
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding-bottom: 24px; }
+.fact { background: var(--g50); border: 1px solid var(--g100); border-radius: 20px; padding: 22px 20px; }
+.fact span { display: block; font-size: 14px; font-weight: 600; color: var(--g500); }
+.fact strong { display: block; margin-top: 8px; font-size: 18px; line-height: 1.4; font-weight: 700; letter-spacing: -.02em; }
+
+/* ---------- 섹션 공통 ---------- */
+section.block { padding: 64px 0 24px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; }
+.sec-head h2 { font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
+.sec-head a { font-size: 16px; font-weight: 600; color: var(--blue); }
+
+/* ---------- 경력 타임라인 ---------- */
+.timeline { list-style: none; border-top: 1px solid var(--g100); }
+.timeline li {
+  display: grid; grid-template-columns: 136px 44px 1fr auto; gap: 16px; align-items: center;
+  padding: 18px 4px; border-bottom: 1px solid var(--g100);
+}
+.timeline time { font-size: 15px; font-weight: 600; color: var(--g500); font-variant-numeric: tabular-nums; }
+.org { width: 44px; height: 44px; border-radius: 12px; object-fit: contain; background: #fff; border: 1px solid var(--g100); }
+.org.txt { display: grid; place-items: center; font-size: 15px; font-weight: 800; color: var(--blue); background: var(--blue-weak); border: 0; }
+.timeline h3 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; line-height: 1.45; }
+.timeline h3 a { text-decoration: underline; text-decoration-color: var(--g200); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.timeline h3 a:hover { color: var(--blue); text-decoration-color: var(--blue); }
+.timeline p { margin-top: 2px; font-size: 15px; color: var(--g700); line-height: 1.55; }
+.acts { display: flex; gap: 6px; }
+.ic {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 38px; height: 38px; padding: 0 9px; border: 0; border-radius: 10px; cursor: pointer;
+  background: var(--g100); color: var(--g700); font: inherit; font-size: 13px; font-weight: 700;
+  transition: background .15s, color .15s;
+}
+.ic:hover { background: var(--blue-weak); color: var(--blue); }
+.ic svg { width: 18px; height: 18px; }
+.tag { font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
+.tag.dev { background: var(--blue-weak); color: var(--blue); }
+.tag.etc { background: var(--g100); color: var(--g700); }
+
+/* ---------- 사진 팝업 ---------- */
+#viewer {
+  margin: auto; border: 0; border-radius: 24px; padding: 20px; width: min(920px, 94vw);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, .25);
+}
+#viewer::backdrop { background: rgba(0, 0, 0, .55); }
+.viewer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; font-size: 17px; }
+#viewer-img { display: block; width: 100%; max-height: 72vh; object-fit: contain; border-radius: 14px; background: var(--g50); }
+.viewer-nav { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-weight: 600; color: var(--g500); }
+.viewer-nav[hidden] { display: none; }
+
+/* ---------- 프로젝트 카드 (hub.js가 projects.json으로 채움) ---------- */
+.project-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 24px; border-radius: 20px; background: var(--g50); border: 1px solid var(--g100);
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+.card:hover { background: #fff; transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0, 29, 58, .08); }
+.card h3 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.card p { font-size: 15px; line-height: 1.55; color: var(--g700); flex: 1; }
+.card .badges { display: flex; gap: 6px; min-height: 24px; }
+.repo-owner { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--g500); }
+.repo-owner svg { width: 16px; height: 16px; }
+.card .more { font-size: 14px; font-weight: 700; color: var(--blue); margin-top: 4px; }
+.empty-note { color: var(--g500); }
+
+/* ---------- 푸터 ---------- */
+footer { margin-top: 80px; padding: 40px 0 56px; background: var(--g50); font-size: 14px; color: var(--g500); line-height: 1.8; }
+footer a:hover { color: var(--g900); }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 860px) {
+  .hero { padding: 40px 0 32px; }
+  .hero .wrap { grid-template-columns: 1fr; gap: 28px; }
+  .photo-box { width: 160px; border-radius: 24px; }
+  .hero h1 { font-size: 38px; }
+  .hero h1 small { font-size: 20px; }
+  .lede { font-size: 17px; }
+  .facts { grid-template-columns: repeat(2, 1fr); }
+  .project-grid { grid-template-columns: 1fr; }
+  .timeline li { grid-template-columns: 40px 1fr; gap: 6px 12px; align-items: start; }
+  .timeline time { grid-column: 1 / -1; font-size: 14px; }
+  .org { width: 40px; height: 40px; }
+  .acts { grid-column: 2; }
+  .acts:empty { display: none; }
+  .nav-links .hide-sm { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .card, .btn { transition: none; }
+}
