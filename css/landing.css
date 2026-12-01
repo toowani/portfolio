@@ -194,4 +194,6 @@ footer a:hover { color: var(--g900); }
 }
 .wani-note b { font-size: 16px; }
 .wani:hover .wani-note, .wani:focus .wani-note { opacity: 1; visibility: visible; transform: none; }
-@media (max-width: 860px) { .wani-note { left: auto; right: 0; } }
+@media (max-width: 860px) { /* 좁은 화면: 이름 줄 전체 기준으로 펼쳐 화면 밖으로 안 넘치게 */
+  .hero h1 { position: relative; } .wani { position: static; } .wani-note { max-width: 100%; }
+}
