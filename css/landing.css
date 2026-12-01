@@ -187,12 +187,12 @@ footer a:hover { color: var(--g900); }
 .wani { position: relative; cursor: help; text-decoration: underline dotted var(--g200); text-underline-offset: 6px; }
 .wani-note {
   position: absolute; left: 0; top: calc(100% + 10px); z-index: 5; width: max-content; max-width: min(360px, 80vw);
-  padding: 14px 16px; border-radius: 14px; background: var(--g900); color: #fff;
+  padding: 14px 16px; border-radius: 14px; background: #fff; color: var(--g700); border: 1px solid var(--g200);
   font-size: 14px; font-weight: 500; line-height: 1.7; letter-spacing: 0; white-space: normal; text-wrap: pretty;
   box-shadow: 0 12px 32px rgba(0, 0, 0, .18); opacity: 0; visibility: hidden; transform: translateY(-4px);
   transition: opacity .15s, transform .15s, visibility .15s;
 }
-.wani-note b { font-size: 16px; }
+.wani-note b { font-size: 16px; color: var(--g900); }
 .wani:hover .wani-note, .wani:focus .wani-note { opacity: 1; visibility: visible; transform: none; }
 @media (max-width: 860px) { /* 좁은 화면: 이름 줄 전체 기준으로 펼쳐 화면 밖으로 안 넘치게 */
   .hero h1 { position: relative; } .wani { position: static; } .wani-note { max-width: 100%; }
