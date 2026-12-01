@@ -112,8 +112,8 @@
 (() => {
   const el = document.getElementById('term-word');
   if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const words = ['toowani', 'llm-agent', 'hip-hop', 'electronic-music', 'p4l', 'forward-deployed', 'gist-eecs', 'party-for-life',
-    'vortex-crack', 'ai-product', 'rapper', 'producer', 'hackathon', 'intelligence-representation-reasoning', 'half-land-half-water', '🐊'];
+  const words = ['toowani', 'llm-agent', 'hip-hop & electronic-music', 'p4l', 'forward-deployed-engineering', 'gist-eecs', 'party-for-life',
+    'ai-product', 'rapper & producer', 'hackathon', 'intelligence-representation-reasoning', 'half-land-half-water', '🐊'];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   (async () => {
     for (let i = 0; ; i = (i + 1) % words.length) {
