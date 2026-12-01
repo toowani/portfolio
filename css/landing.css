@@ -173,3 +173,11 @@ footer a:hover { color: var(--g900); }
   html { scroll-behavior: auto; }
   .card, .btn { transition: none; }
 }
+
+/* ---------- 이름 위 터미널 한 줄 (hub.js가 단어를 돌려씀) ---------- */
+.term { margin-bottom: 10px; font: 600 15px/1.6 ui-monospace, "SF Mono", Menlo, monospace; color: var(--g700); white-space: nowrap; }
+.term .tp { color: var(--blue); }
+.term .tm { color: var(--g500); }
+.cur { display: inline-block; width: .6em; height: 1.1em; margin-left: 1px; vertical-align: -.15em; background: var(--blue); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cur { animation: none; } }

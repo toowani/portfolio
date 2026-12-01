@@ -107,3 +107,20 @@
       $("#project-grid").appendChild(el("p", "empty-note", "프로젝트 목록을 불러오지 못했습니다."));
     });
 })();
+
+// 이름 위 터미널 한 줄: 단어를 지웠다 다시 쓴다 (움직임 줄이기 설정이면 첫 단어 고정)
+(() => {
+  const el = document.getElementById('term-word');
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const words = ['llm-agent', 'hip-hop', 'p4l', 'forward-deployed', 'vortex-crack', '🐊'];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  (async () => {
+    for (let i = 0; ; i = (i + 1) % words.length) {
+      const w = [...words[i]];
+      for (let n = 0; n <= w.length; n++) { el.textContent = w.slice(0, n).join(''); await sleep(70); }
+      await sleep(1400);
+      for (let n = w.length; n >= 0; n--) { el.textContent = w.slice(0, n).join(''); await sleep(35); }
+      await sleep(200);
+    }
+  })();
+})();
