@@ -200,3 +200,8 @@ footer a:hover { color: var(--g900); }
 @media (max-width: 860px) { /* .term 기본 규칙보다 뒤에 둬야 이김: 좁은 화면에선 줄바꿈 + 두 줄 높이 확보(타이핑 중 아래가 들썩이지 않게) */
   .term { white-space: normal; overflow-wrap: anywhere; font-size: 14px; min-height: 3.2em; }
 }
+@media (max-width: 860px) { /* 타임라인 카드가 긴 nowrap 구절 때문에 화면 폭을 넘지 않게 */
+  .tl-year { grid-template-columns: minmax(0, 1fr); }
+  .ev > div { min-width: 0; }
+}
+@media (max-width: 480px) { .ev .nw { white-space: normal; } }
