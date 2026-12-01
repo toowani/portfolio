@@ -112,8 +112,10 @@
 (() => {
   const el = document.getElementById('term-word');
   if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const words = ['toowani', 'llm-agent', 'hip-hop & electronic-music', 'p4l', 'forward-deployed-engineering', 'gist-eecs', 'party-for-life',
-    'ai-product', 'rapper & producer', 'hackathon', 'intelligence-representation-reasoning', 'half-land-half-water', '🐊'];
+  const words = [ // 29~39자로 길이를 비슷하게 맞춤
+    'my handle is @toowani everywhere', 'building llm agents & ai products', 'making hip-hop & electronic music',
+    'into forward-deployed engineering', 'studying eecs at gist in gwangju', 'rapper & producer in party-for-life',
+    'intelligence representation & reasoning', 'two-time hackathon award winner', 'half on land, half in water 🐊'];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   (async () => {
     for (let i = 0; ; i = (i + 1) % words.length) {
