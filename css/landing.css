@@ -167,7 +167,6 @@ footer a:hover { color: var(--g900); }
   .tl-year { grid-template-columns: 1fr; gap: 12px; }
   .tl-mark { order: -1; justify-content: flex-start; }
   .eyebrow span { display: block; }
-  .term { white-space: normal; overflow-wrap: anywhere; } /* 긴 단어가 좁은 화면 밖으로 넘치지 않게 */
   .nav-links .hide-sm { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -198,3 +197,6 @@ footer a:hover { color: var(--g900); }
   .hero h1 { position: relative; } .wani { position: static; } .wani-note { max-width: 100%; }
 }
 .wani-art { display: inline-block; height: 2.2em; width: auto; vertical-align: middle; }
+@media (max-width: 860px) { /* .term 기본 규칙보다 뒤에 둬야 이김: 좁은 화면에선 줄바꿈 + 두 줄 높이 확보(타이핑 중 아래가 들썩이지 않게) */
+  .term { white-space: normal; overflow-wrap: anywhere; font-size: 14px; min-height: 3.2em; }
+}
