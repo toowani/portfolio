@@ -197,4 +197,4 @@ footer a:hover { color: var(--g900); }
 @media (max-width: 860px) { /* 좁은 화면: 이름 줄 전체 기준으로 펼쳐 화면 밖으로 안 넘치게 */
   .hero h1 { position: relative; } .wani { position: static; } .wani-note { max-width: 100%; }
 }
-.wani-art { display: block; width: 100%; max-width: 220px; margin: 10px auto 2px; }
+.wani-art { display: inline-block; height: 2.2em; width: auto; vertical-align: middle; }
