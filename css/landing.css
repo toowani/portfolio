@@ -167,6 +167,7 @@ footer a:hover { color: var(--g900); }
   .tl-year { grid-template-columns: 1fr; gap: 12px; }
   .tl-mark { order: -1; justify-content: flex-start; }
   .eyebrow span { display: block; }
+  .term { white-space: normal; overflow-wrap: anywhere; } /* 긴 단어가 좁은 화면 밖으로 넘치지 않게 */
   .nav-links .hide-sm { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
