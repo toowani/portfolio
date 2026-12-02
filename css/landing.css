@@ -305,6 +305,13 @@ html[data-theme="dark"] .org { background: #fff; } /* 회사·학교 로고는 �
 .stage-chop {
   position: absolute; left: 50%; top: 50%; font-size: clamp(40px, 6vw, 96px); font-weight: 900; color: var(--blue); letter-spacing: -.03em;
   pointer-events: none; animation: chop .65s cubic-bezier(.2, 1.6, .4, 1) forwards;
+  font-size: calc(clamp(40px, 6vw, 96px) * (.6 + .5 * var(--lv, 1)));
+}
+.stage-chop.delay { color: var(--g900); opacity: var(--lv); animation: delay .9s ease-out forwards; }
+@keyframes delay {
+  0% { opacity: 0; transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(1.05); filter: blur(0); }
+  15% { opacity: var(--lv); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(calc(var(--x) * 1.15), calc(var(--y) * 1.15)) scale(.95); filter: blur(3px); }
 }
 @keyframes chop {
   0% { opacity: 0; transform: translate(-50%, -50%) translate(var(--x), var(--y)) rotate(var(--r)) scale(.3); }
@@ -323,4 +330,4 @@ html[data-theme="dark"] .org { background: #fff; } /* 회사·학교 로고는 �
   15%, 75% { opacity: 1; }
   100% { opacity: 0; transform: translate(calc(-50% - var(--dir) * 30vw), calc(-50% + var(--y))) scale(1, 1.6); }
 }
-.stage-group.calm { --pulse: 1; padding: .5em .9em; border-radius: 28px; background: rgba(var(--glow), .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } /* 크레딧은 흔들림 없이, 배경 글자 위에서도 읽히게 */
+.stage-group.calm .stage-ch { text-shadow: 0 0 18px rgba(var(--glow), .95), 0 0 4px rgba(var(--glow), .9); } /* 바탕 상자 없이 배경 글자 위에서도 읽히게 */
