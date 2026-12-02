@@ -354,3 +354,19 @@ html[data-theme="dark"] .org { background: #fff; } /* 회사·학교 로고는 �
 .stage-pop i:nth-child(odd) { background: #3182f6; box-shadow: 0 0 8px #3182f6; }
 @keyframes pop-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
 @keyframes pop-spark { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+/* 드랍 이후 배경: 회전하는 빛줄기 + 저음에 펌프하는 빛 + 충격파 (값은 hub.js가 소리에 맞춰 넣음) */
+.stage-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; opacity: 0; pointer-events: none; filter: hue-rotate(var(--hue, 0deg)); }
+.stage-bg::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax;
+  background: repeating-conic-gradient(from var(--rot, 0deg), rgba(49, 130, 246, var(--ray, .08)) 0 5deg, transparent 5deg 15deg, rgba(177, 151, 252, var(--ray, .08)) 15deg 20deg, transparent 20deg 30deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 12%, #000 40%, transparent 100%); mask: radial-gradient(closest-side, transparent 12%, #000 40%, transparent 100%);
+  transform: scale(var(--s, 1));
+}
+.stage-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(49, 130, 246, var(--g, .1)), rgba(177, 151, 252, calc(var(--g, .1) * .5)) 35%, transparent 70%);
+  transform: scale(var(--s, 1));
+}
+.stage-bg i { position: absolute; left: 50%; top: 50%; width: 30vmin; height: 30vmin; margin: -15vmin 0 0 -15vmin; border-radius: 50%; border: 4px solid rgba(49, 130, 246, .5); box-shadow: 0 0 30px rgba(177, 151, 252, .5), inset 0 0 30px rgba(49, 130, 246, .3); animation: bgwave .8s cubic-bezier(.1, .7, .3, 1) forwards; z-index: 1; }
+@keyframes bgwave { from { transform: scale(.3); opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
+html[data-theme="dark"] .stage-bg i { border-color: rgba(76, 150, 255, .6); }

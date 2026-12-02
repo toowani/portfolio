@@ -274,6 +274,11 @@ function stage(box, nowMs, play) {
     view.prepend(el); el.addEventListener('animationend', () => el.remove());
   };
   let env = null, on = false, raf = 0, last = 0, pieces = [], view, groups = [], cur = -1, hint, eS = 0, bS = 0, hS = 0, kick = 0, kS = 0, lastI = -1;
+  let bg, bgOn = 0, pb = 0, ph = 0, hitB = 0, hitH = 0, bH = 0, sH = 0, rot = 0;
+  const wave = () => { // 저음 타격: 가운데서 퍼지는 충격파
+    if (bg.childElementCount > 5) return;
+    const w = document.createElement('i'); bg.append(w); w.addEventListener('animationend', () => w.remove());
+  };
   const level = (arr, f) => { const i = Math.floor(f), t = f - i; return ((arr[i] ?? 0) * (1 - t) + (arr[i + 1] ?? 0) * t) / 99; };
 
   const makeGroup = (gi) => {
@@ -316,6 +321,23 @@ function stage(box, nowMs, play) {
       const i = Math.floor(f); if (i !== lastI) { if (env.kickSet.has(i)) kick = 1; lastI = i; }
     }
     kick *= Math.exp(-dt * 6); kS += (kick - kS) * ease(dt, 20);
+    // 드랍(0:50.9) 이후 배경: 브레이크 비트의 저음 타격마다 충격파+빛 펌프, 스네어(고음 튐)마다 빛줄기 번쩍임. 킥 목록은 브레이크에서 거의 비어서 엔벨로프 튐으로 잡음
+    if (bg && env) {
+      const drop = on && t >= BREAK - 0.05 && t < BREAK_END;
+      bgOn += ((drop ? 1 : 0) - bgOn) * ease(dt, drop ? 10 : 2);
+      const rb = level(env.bass, f), rh = level(env.high, f);
+      if (drop && rb > 0.55 && rb - pb > 0.1 && T - hitB > 0.18) { hitB = T; bH = 1; wave(); }
+      if (drop && rh > 0.42 && rh - ph > 0.08 && T - hitH > 0.15) { hitH = T; sH = 1; }
+      pb += (rb - pb) * ease(dt, 6); ph += (rh - ph) * ease(dt, 6); // 느리게 따라가는 기준선보다 확 튀면 타격 bH *= Math.exp(-dt * 7); sH *= Math.exp(-dt * 9);
+      rot += dt * (25 + 220 * hS + 400 * sH);
+      const st = bg.style;
+      st.opacity = bgOn.toFixed(3);
+      st.setProperty('--rot', `${rot.toFixed(1)}deg`);
+      st.setProperty('--s', (1 + 0.18 * bS + 0.22 * bH).toFixed(3));
+      st.setProperty('--g', (0.15 + 0.6 * bH).toFixed(3));
+      st.setProperty('--ray', (0.12 + 0.3 * sH + 0.12 * hS).toFixed(3));
+      st.setProperty('--hue', `${(sH * 60).toFixed(0)}deg`);
+    }
     eS += ((on ? 1 : 0) - eS) * ease(dt, on ? 2.4 : 3.5);
     // 1) 주변 요소를 가장자리로
     const W = innerWidth, H = innerHeight, R0 = Math.hypot(W, H) * 0.42;
@@ -438,6 +460,7 @@ function stage(box, nowMs, play) {
       return { el, track: el === box, cx: r.left + r.width / 2, cy: r.top + r.height / 2, st: { x: 0, y: 0, r: 0, s: 1, o: 1 } };
     });
     view = document.createElement('div'); view.className = 'stage'; view.setAttribute('aria-hidden', 'true');
+    bg = document.createElement('div'); bg.className = 'stage-bg'; view.append(bg); bgOn = 0;
     document.body.append(view);
     document.documentElement.classList.add('staging');
     hint = Object.assign(document.createElement('button'), { type: 'button', className: 'stage-exit', textContent: '🐊 돌아가기 (Esc)' });
