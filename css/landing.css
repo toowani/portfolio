@@ -298,3 +298,5 @@ html[data-theme="dark"] {
 }
 html[data-theme="dark"] .wani-art [fill="#191f28"] { fill: var(--g900); }
 html[data-theme="dark"] .org { background: #fff; } /* 회사·학교 로고는 흰 바탕 그대로 */
+/* 좁은 화면: 곡 제목 뜻풀이를 제목이 아니라 플레이어 상자 기준으로 띄워 화면 밖으로 안 나가게(가로 스크롤 방지) */
+@media (max-width: 560px) { .track { position: relative; } .word { position: static; } .word-note { left: 0; max-width: 100%; } }
