@@ -236,18 +236,33 @@ footer a:hover { color: var(--g900); }
   .track-vol { display: none; } /* 휴대폰은 기기 볼륨 버튼으로 (iOS는 웹 볼륨 조절을 무시) */
 }
 
-/* ---------- 재생 중 배경 가사 (hub.js lyrics) ---------- */
-.lyric { position: fixed; inset: 0; z-index: -1; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
-.lyric-line {
-  grid-area: 1 / 1; max-width: 92vw; text-align: center; line-height: 1.05;
-  font-size: clamp(56px, 11vw, 168px); font-weight: 900; letter-spacing: -.04em; word-break: keep-all;
-  color: rgba(49, 130, 246, .12);
-  opacity: 0; filter: blur(12px); transform: translateY(40px) scale(calc(.92 * var(--pulse, 1)));
-  transition: opacity .5s, filter .5s, transform .6s cubic-bezier(.2, .8, .2, 1);
+/* ---------- 이스터에그: 제목 두 번 클릭 → 주변은 가장자리로, 가운데 가사 타이포그래피 (hub.js stage) ---------- */
+.track-title { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+html.staging, html.staging body { overflow: hidden; } /* 요소 위치를 화면 기준으로 고정 */
+html.staging .stage-piece { transition: none !important; will-change: transform, opacity; }
+html.staging .track { z-index: 40; background: #fff; box-shadow: 0 12px 40px rgba(0, 29, 58, .18); }
+.stage {
+  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; perspective: 900px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .92), rgba(255, 255, 255, .55) 70%, transparent);
 }
-.lyric-line.in { opacity: 1; filter: none; transform: scale(var(--pulse, 1)); }
-.lyric-line.out { opacity: 0; filter: blur(10px); transform: translateY(-40px) scale(1.04); }
-@media (prefers-reduced-motion: reduce) { .lyric-line { transition: opacity .3s; filter: none; transform: none; } }
+.stage-line {
+  grid-area: 1 / 1; max-width: 90vw; text-align: center; line-height: 1.02; word-break: keep-all;
+  font-size: clamp(48px, 9vw, 150px); font-weight: 900; letter-spacing: -.04em; color: var(--g900);
+  transform: scale(var(--pulse, 1)); transform-style: preserve-3d;
+}
+.stage-word { display: inline-block; white-space: nowrap; transform-style: preserve-3d; }
+.stage-ch { display: inline-block; will-change: transform, opacity; transition: color .25s, text-shadow .25s; }
+.stage-ch.hit { color: var(--blue); text-shadow: 0 0 24px rgba(49, 130, 246, .45); }
+/* 줄마다 다른 글자 스타일: 꽉 찬 검정 / 외곽선 / 파랑·보라 그라데이션 / 기울인 대문자 */
+.stage-line.v1 .stage-ch { color: transparent; -webkit-text-stroke: 2px var(--g900); }
+.stage-line.v1 .stage-ch.hit { -webkit-text-stroke-color: var(--blue); }
+.stage-line.v2 .stage-ch { background: linear-gradient(120deg, #3182f6, #b197fc 60%, #ff5c8a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stage-line.v3 { font-style: italic; text-transform: uppercase; letter-spacing: -.02em; }
+.stage-exit {
+  position: fixed; left: 50%; top: 20px; z-index: 50; transform: translateX(-50%);
+  padding: 10px 16px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--g900); color: #fff; font: inherit; font-size: 14px; font-weight: 700; box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}
 
 /* ---------- 곡 제목 뜻 풀이 (wani-note와 같은 모양, 위쪽에 뜸) ---------- */
 .word { position: relative; cursor: help; text-decoration: underline dotted var(--g200); text-underline-offset: 4px; }

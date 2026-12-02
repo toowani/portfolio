@@ -170,48 +170,133 @@
     playing ? w.pause() : w.play();
   });
   const nowMs = () => (playing ? pos + performance.now() - posAt : pos);
-  lyrics(nowMs, () => playing);
+  const play = () => { if (!ready) want = true; else if (!playing) w.play(); };
+  stage(box, nowMs, play);
   const vol = box.querySelector('.track-volbar');
   vol.addEventListener('input', () => { if (ready) w.setVolume(Number(vol.value)); });
   bar.addEventListener('input', () => { seeking = true; if (d) cur.textContent = fmt((bar.value / 1000) * d); });
   bar.addEventListener('change', () => { seeking = false; if (ready && d) w.seekTo((bar.value / 1000) * d); });
 })();
 
-// 재생 중 배경에 크게 뜨는 가사. 시각(초)은 보컬 스템을 whisper로 받아쓴 단어 타이밍에서 줄 시작만 골라 맞춤.
-// 저음 데이터(assets/pseudo-env.json, 음원에서 0.05초 단위 추출)로 글자가 살짝 숨 쉬듯 커짐.
-function lyrics(nowMs, isPlaying) {
+// 이스터에그: 대표곡 제목을 두 번 누르면 주변 요소가 화면 가장자리로 밀려나고, 가운데에 가사 타이포그래피가 뜬다.
+//  - 가사: archive의 rtf. 줄 시작 시각은 보컬 스템을 whisper로 받아쓴 단어 타이밍, 단어 시각은 줄 안에서 고르게 나눔.
+//  - 글자마다 3D로 날아와 박히고(등장), 줄이 바뀌면 흩어지며 사라지고(퇴장), 킥에 튀고 저음에 숨 쉰다.
+//  - 소리 데이터(assets/pseudo-env.json)는 음원에서 0.05초 단위로 미리 뽑아 둔 것 — 위젯 오디오는 교차 출처라 직접 분석 불가.
+function stage(box, nowMs, play) {
+  const title = box.querySelector('.track-title');
+  if (!title) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const L = [[0, 'back to basic'], [0.8, 'do my race'], [1.2, '여긴 아냐 어드벤쳐'], [2.6, '되겠지 미로'], [3.7, '챙겨봐 두 눈'],
     [4.6, '2 packs on my back'], [5.5, 'you kick off'], [6.9, '난 느꼈어 내리막길'], [8.1, '여긴 가속이 붙거든'], [9.1, 'P4L'],
     [10.2, '아님 못해요 brother'], [11.1, 'vision은 canon'], [11.9, '동급 혹은 그 이상이'], [13.3, '되지 난 다 걸어'], [14.5, 'do my things'],
     [15.1, '그리지 꿈을 선명하게'], [16.6, '왜 상대하려 해'], [17.5, '넌 내 상대가 안 되는데'], [19.1, '꿈만 좇는 개가 됐네'],
-    [20.7, '미친 개처럼 짖어볼게'], [22.8, 'RIP your thing'], [23.7, '난 챙겨볼게 내 인생'], [25.6, '']];
-  const el = document.createElement('div');
-  el.className = 'lyric'; el.setAttribute('aria-hidden', 'true');
-  document.body.prepend(el);
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let env, cur = -1, bS = 0, last = 0;
-  fetch('assets/pseudo-env.json').then((r) => r.json()).then((d) => { env = d; }).catch(() => {});
-  const show = (text) => {
-    const old = el.querySelector('.lyric-line:not(.out)');
-    if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 700); }
-    if (!text) return;
-    const line = document.createElement('span');
-    line.className = 'lyric-line'; line.textContent = text;
-    el.append(line);
-    requestAnimationFrame(() => requestAnimationFrame(() => line.classList.add('in')));
+    [20.7, '미친 개처럼 짖어볼게'], [22.8, 'RIP your thing'], [23.7, '난 챙겨볼게 내 인생'], [25.6, 'PSEUDO NECROSIS']];
+  const SEL = '.photo-box, .term, .hero h1, .lede, .mail, .socials .btn, .fact, .sec-head, .tl-head, .tl-year, .project-grid > *';
+  const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
+  const ease = (dt, r) => 1 - Math.exp(-dt * r);
+  const back = (x) => { const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; }; // 살짝 넘쳤다 돌아오는 등장 곡선
+  let env, on = false, raf = 0, last = 0, pieces = [], view, lines = [], cur = -1, hint, eS = 0, bS = 0, hS = 0, kick = 0, kS = 0, lastI = -1;
+  const level = (arr, f) => { const i = Math.floor(f), t = f - i; return ((arr[i] ?? 0) * (1 - t) + (arr[i + 1] ?? 0) * t) / 99; };
+
+  const makeLine = (idx) => {
+    const [t0, text] = L[idx], t1 = L[idx + 1]?.[0] ?? t0 + 3;
+    const words = text.split(' '), el = document.createElement('div');
+    el.className = `stage-line v${idx % 4}`;
+    const chars = [];
+    words.forEach((w, wi) => {
+      const ws = document.createElement('span'); ws.className = 'stage-word';
+      const at = t0 + ((t1 - t0) * 0.8 * wi) / words.length;
+      [...w].forEach((ch, ci) => {
+        const c = document.createElement('span'); c.className = 'stage-ch'; c.textContent = ch; ws.append(c);
+        chars.push({ el: c, at: at + ci * 0.025, dx: rnd(-1, 1) * 260, dy: rnd(-1, 1) * 200, dz: rnd(300, 900), r: rnd(-120, 120), ox: rnd(-1, 1), oy: rnd(-1, 1), ph: rnd(0, TAU) });
+      });
+      el.append(ws, ' ');
+    });
+    view.append(el);
+    return { el, chars, out: -1 };
   };
-  const tick = (now) => {
+  const frame = (now) => {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    const t = nowMs() / 1000, on = isPlaying();
-    let i = -1;
-    if (on) for (let j = 0; j < L.length; j++) if (L[j][0] <= t) i = j;
-    if (i !== cur) { cur = i; show(i >= 0 ? L[i][1] : ''); }
-    if (env && !still) {
-      const b = (env.bass[Math.floor(t * 20)] ?? 0) / 99;
-      bS += ((on ? b : 0) - bS) * (1 - Math.exp(-dt * 8));
-      el.style.setProperty('--pulse', (1 + 0.06 * bS).toFixed(3));
+    const t = nowMs() / 1000, f = t * 20, T = now / 1000;
+    if (env) {
+      bS += (level(env.bass, f) - bS) * ease(dt, 7); hS += (level(env.high, f) - hS) * ease(dt, 7);
+      const i = Math.floor(f); if (i !== lastI) { if (env.kickSet.has(i)) kick = 1; lastI = i; }
     }
-    requestAnimationFrame(tick);
+    kick *= Math.exp(-dt * 6); kS += (kick - kS) * ease(dt, 20);
+    eS += ((on ? 1 : 0) - eS) * ease(dt, on ? 2.4 : 3.5);
+    // 1) 주변 요소를 가장자리로
+    const W = innerWidth, H = innerHeight, R0 = Math.hypot(W, H) * 0.42;
+    let moving = eS * 100;
+    for (const p of pieces) {
+      let tx = 0, ty = 0, rz = 0, sc = 1, op = 1;
+      if (on) {
+        if (p.track) { tx = W / 2 - p.cx; ty = H - 64 - p.cy; }
+        else {
+          const vx = p.cx - W / 2, vy = p.cy - H / 2, d = Math.hypot(vx, vy) || 1, push = Math.max(0, R0 - d) + 40;
+          tx = (vx / d) * push * (1 + 0.15 * kS); ty = (vy / d) * push * (1 + 0.15 * kS); rz = (vx / d) * 6; sc = 0.85; op = 0.35;
+        }
+      }
+      const st = p.st, a = ease(dt, on ? 3 : 4);
+      st.x += (tx - st.x) * a; st.y += (ty - st.y) * a; st.r += (rz - st.r) * a; st.s += (sc - st.s) * a; st.o += (op - st.o) * a;
+      moving = Math.max(moving, Math.abs(st.x), Math.abs(st.y), Math.abs(st.s - 1) * 100);
+      p.el.style.transform = `translate(${st.x.toFixed(1)}px,${st.y.toFixed(1)}px) rotate(${st.r.toFixed(2)}deg) scale(${st.s.toFixed(3)})`;
+      if (!p.track) p.el.style.opacity = st.o.toFixed(3);
+    }
+    // 2) 가사
+    view.style.opacity = eS.toFixed(3);
+    view.style.setProperty('--pulse', (1 + 0.07 * bS + 0.05 * kS).toFixed(3));
+    let idx = -1; for (let j = 0; j < L.length; j++) if (L[j][0] <= t) idx = j;
+    if (on && idx !== cur) {
+      for (const ln of lines) if (ln.out < 0) ln.out = T;
+      if (idx >= 0) lines.push(makeLine(idx));
+      cur = idx;
+    }
+    lines = lines.filter((ln) => { if (ln.out >= 0 && T - ln.out > 0.9) { ln.el.remove(); return false; } return true; });
+    for (const ln of lines) {
+      const q = ln.out < 0 ? 0 : Math.min(1, (T - ln.out) / 0.8);
+      ln.chars.forEach((c, n) => {
+        const p = still ? 1 : Math.max(0, Math.min(1, (t - c.at) / 0.45)), e = back(p);
+        const jx = Math.sin(T * 40 + c.ph) * hS * 3, bounce = -Math.abs(Math.sin(n * 0.9 + T * 2)) * kS * 22;
+        const x = c.dx * (1 - e) + c.ox * q * 420 + jx, y = c.dy * (1 - e) + c.oy * q * 300 + bounce + q * q * 200;
+        const z = c.dz * (1 - e) - q * 400, r = c.r * (1 - e) + c.ox * q * 180;
+        c.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotate(${r.toFixed(1)}deg)`;
+        c.el.style.opacity = (Math.min(1, p * 2) * (1 - q)).toFixed(3);
+        c.el.classList.toggle('hit', p > 0 && p < 1);
+      });
+    }
+    if (!on && moving < 0.5 && eS < 0.01) return stop();
+    raf = requestAnimationFrame(frame);
   };
-  requestAnimationFrame(tick);
+  const start = () => {
+    const vr = (r) => r.bottom > 0 && r.top < innerHeight;
+    pieces = [...document.querySelectorAll(SEL)].filter((el) => vr(el.getBoundingClientRect())).concat(box).map((el) => {
+      const r = el.getBoundingClientRect(); el.classList.add('stage-piece');
+      return { el, track: el === box, cx: r.left + r.width / 2, cy: r.top + r.height / 2, st: { x: 0, y: 0, r: 0, s: 1, o: 1 } };
+    });
+    view = document.createElement('div'); view.className = 'stage'; view.setAttribute('aria-hidden', 'true');
+    document.body.append(view);
+    document.documentElement.classList.add('staging');
+    hint = Object.assign(document.createElement('button'), { type: 'button', className: 'stage-exit', textContent: '🐊 돌아가기 (Esc)' });
+    hint.addEventListener('click', toggle);
+    document.body.append(hint);
+    cur = -1; last = 0; raf = requestAnimationFrame(frame);
+  };
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    for (const p of pieces) { p.el.style.transform = ''; p.el.style.opacity = ''; p.el.classList.remove('stage-piece'); }
+    pieces = []; lines = []; view?.remove(); hint?.remove();
+    document.documentElement.classList.remove('staging');
+  };
+  const toggle = async () => {
+    if (!env) {
+      env = await fetch('assets/pseudo-env.json').then((r) => r.json()).catch(() => null);
+      if (env) env.kickSet = new Set(env.kick);
+    }
+    on = !on;
+    if (hint) hint.hidden = !on;
+    if (on) { play(); if (!pieces.length) start(); }
+    else for (const ln of lines) if (ln.out < 0) ln.out = performance.now() / 1000;
+  };
+  title.addEventListener('dblclick', (ev) => { ev.preventDefault(); getSelection()?.removeAllRanges(); toggle(); });
+  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && on) toggle(); });
 }
