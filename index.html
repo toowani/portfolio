@@ -44,7 +44,7 @@
 }
 </script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="css/landing.css?v=24">
+<link rel="stylesheet" href="css/landing.css?v=25">
 </head>
 <body>
 
@@ -91,9 +91,12 @@
             SoundCloud
           </a>
         </div>
-        <div class="track">
-          <p class="track-label">대표곡 · <span class="nw">Pseudonecrosis (feat. wani)</span></p>
-          <iframe title="대표곡 Pseudonecrosis (feat. wani) 듣기 (Spotify)" src="https://open.spotify.com/embed/track/44MJWh4uHRsl3d8sDHMkAu?utm_source=generator" height="80" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+        <div class="track" data-yt="RjxrkXqDK40">
+          <button class="track-play" type="button" aria-label="대표곡 재생"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg></button>
+          <p class="track-title"><small>대표곡</small> <span class="nw">Pseudonecrosis (feat. wani)</span></p>
+          <div class="track-tl"><span class="track-cur">0:00</span><input class="track-bar" type="range" min="0" max="1000" value="0" aria-label="재생 위치"><span class="track-dur">--:--</span></div>
+          <a class="track-yt" href="https://www.youtube.com/watch?v=RjxrkXqDK40" target="_blank" rel="noopener" aria-label="YouTube에서 보기" title="YouTube에서 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="5" width="21" height="14" rx="4" fill="#ff0033"/><path d="M10 9v6l5.2-3z" fill="#fff"/></svg></a>
+          <div class="track-player" id="track-player"></div>
         </div>
       </div>
     </div>
@@ -179,6 +182,6 @@
   </div>
 </footer>
 
-<script src="js/hub.js?v=15"></script>
+<script src="js/hub.js?v=16"></script>
 </body>
 </html>

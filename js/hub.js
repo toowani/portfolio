@@ -127,3 +127,49 @@
     }
   })();
 })();
+
+// 대표곡 한 줄 플레이어: 소리는 숨긴 YouTube 플레이어, 화면은 자체 UI
+(() => {
+  const box = document.querySelector('.track[data-yt]');
+  if (!box) return;
+  const btn = box.querySelector('.track-play'), bar = box.querySelector('.track-bar');
+  const cur = box.querySelector('.track-cur'), dur = box.querySelector('.track-dur');
+  const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  let player, ready = false, want = false, seeking = false;
+  const sync = () => {
+    if (!ready) return;
+    const d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
+    if (d) dur.textContent = fmt(d);
+    cur.textContent = fmt(t);
+    if (!seeking && d) bar.value = String(Math.round((t / d) * 1000));
+  };
+  // 페이지가 다 뜬 뒤 미리 만들어 둠: 첫 클릭에서 바로 재생해야 iOS가 막지 않음
+  const init = () => {
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player('track-player', {
+        host: 'https://www.youtube-nocookie.com', videoId: box.dataset.yt, width: 1, height: 1,
+        playerVars: { playsinline: 1, controls: 0, disablekb: 1 },
+        events: {
+          onReady: () => { ready = true; sync(); if (want) player.playVideo(); },
+          onStateChange: (e) => {
+            const on = e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING;
+            box.classList.toggle('playing', on);
+            btn.setAttribute('aria-label', on ? '대표곡 일시정지' : '대표곡 재생');
+            if (e.data === YT.PlayerState.ENDED) { bar.value = '0'; cur.textContent = '0:00'; }
+          },
+        },
+      });
+    };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
+  };
+  if (document.readyState === 'complete') init(); else addEventListener('load', init);
+  btn.addEventListener('click', () => {
+    if (!ready) { want = true; return; }
+    box.classList.contains('playing') ? player.pauseVideo() : player.playVideo();
+  });
+  bar.addEventListener('input', () => { seeking = true; const d = ready && player.getDuration(); if (d) cur.textContent = fmt((bar.value / 1000) * d); });
+  bar.addEventListener('change', () => { seeking = false; const d = ready && player.getDuration(); if (d) player.seekTo((bar.value / 1000) * d, true); });
+  setInterval(sync, 500);
+})();
