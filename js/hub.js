@@ -164,7 +164,7 @@ function stage(box, nowMs, play) {
   const title = box.querySelector('.track-title');
   if (!title) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const CROC = 'img:assets/favicon.svg', COVER = 'img:assets/cover-pseudonecrosis.jpg';
+  const CROC = 'img:assets/favicon.svg', COVER = 'img:assets/cover-pseudonecrosis.jpg?v=2';
   // [[단어별 발음 시각(초)…] 또는 줄 시작, 글, 클래스]. 시각은 보컬 트랙(whisper 단어 시각 + 소리 시작점)에서 잰 값
   const L = [
     [[[0.00, 0.24, 0.36], 'back to basic'], [[0.63, 0.79, 0.95], 'do my race'], [[1.20, 1.48, 1.76], '여긴 아냐 어드벤쳐'], [[2.34, 2.68], '되겠지 미로']], ['🔙', '🏁', '🗺️', '🌀'],
