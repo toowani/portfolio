@@ -331,3 +331,17 @@ html[data-theme="dark"] .org { background: #fff; } /* 회사·학교 로고는 �
   100% { opacity: 0; transform: translate(calc(-50% - var(--dir) * 30vw), calc(-50% + var(--y))) scale(1, 1.6); }
 }
 .stage-group.calm .stage-ch { text-shadow: 0 0 18px rgba(var(--glow), .95), 0 0 4px rgba(var(--glow), .9); } /* 바탕 상자 없이 배경 글자 위에서도 읽히게 */
+
+.track-title.loading { cursor: progress; }
+.track-title.loading .word { animation: tload 1s ease-in-out infinite; }
+@keyframes tload { 50% { opacity: .4; } }
+/* woah 딜레이: 글자 없이 가운데서 퍼지는 고리 */
+.stage-chop.ring {
+  width: 38vmin; height: 38vmin; border-radius: 50%; font-size: 0; color: transparent;
+  border: 3px solid rgba(49, 130, 246, var(--lv)); box-shadow: 0 0 40px rgba(177, 151, 252, calc(var(--lv) * .6)), inset 0 0 30px rgba(49, 130, 246, calc(var(--lv) * .4));
+  animation: ring .9s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+@keyframes ring {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); }
+}

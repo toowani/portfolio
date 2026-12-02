@@ -148,6 +148,7 @@
     if (!seeking && au.duration) bar.value = String(Math.round((au.currentTime / au.duration) * 1000));
   });
   const play = () => au.play().catch(() => {});
+  box.querySelector('.track-title')?.addEventListener('pointerenter', () => { au.preload = 'auto'; }, { once: true }); // 가사 화면을 누르기 전에 미리 받아 둠
   btn.addEventListener('click', () => (au.paused ? play() : au.pause()));
   bar.addEventListener('input', () => { seeking = true; if (au.duration) cur.textContent = fmt((bar.value / 1000) * au.duration); });
   bar.addEventListener('change', () => { seeking = false; if (au.duration) au.currentTime = (bar.value / 1000) * au.duration; });
@@ -172,9 +173,9 @@ function stage(box, nowMs, play) {
     [[[6.90, 7.13, 7.51], '난 느꼈어 내리막길'], [[8.12, 8.42, 8.72], '여긴 가속이 붙거든']], ['🎢', '🚀'],
     [[[9.06], 'P4L'], [[10.16, 10.48, 10.79], '아님 못해요 brother']], [CROC, '🤝', CROC],
     [[[11.12, 11.60], 'vision은 canon'], [[11.94, 12.32, 12.64, 12.82], '동급 혹은 그 이상이'], [[13.28, 13.60, 13.78, 13.96], '되지 난 다 걸어']], ['📸', '⚖️', '🎲'],
-    [[[14.50, 14.66, 14.83], 'do my things'], [[15.14, 15.64, 15.95], '그리지 꿈을 선명하게']], ['🛠️', '🌈'],
-    [[[16.61, 16.82, 17.27], '왜 상대하려 해'], [[17.52, 17.75, 17.85, 18.36, 18.53], '넌 내 상대가 안 되는데']], ['🥊', '🙅'],
-    [[[19.12, 19.43, 19.73, 20.28], '꿈만 좇는 개가 됐네'], [[20.72, 21.18, 21.88], '미친 개처럼 짖어볼게']], ['🐕', '🐺', '💭'],
+    [[[14.42, 14.58, 14.75], 'do my things'], [[15.14, 15.64, 15.95], '그리지 꿈을 선명하게']], ['🛠️', '🌈'],
+    [[[16.61, 16.82, 17.20], '왜 상대하려 해'], [[17.82, 18.02, 18.20, 18.34, 18.52], '넌 내 상대가 안 되는데']], ['🥊', '🙅'],
+    [[[19.64, 19.80, 19.96, 20.12], '꿈만 좇는 개가 됐네'], [[20.72, 21.18, 21.88], '미친 개처럼 짖어볼게']], ['🐕', '🐺', '💭'],
     [[[22.84, 23.07, 23.37], 'RIP your thing'], [[23.72, 23.92, 24.40, 24.59], '난 챙겨볼게 내 인생']], ['🪦', '🔥'],
     [[[26.4], 'PSEUDONECROSIS'], [[27.2, 27.35, 27.5], 'SEMIDIGITAL (feat. wani)', 'credit'], [[27.8, 27.95], 'prod. semidigital', 'credit']], [COVER, '🎧', CROC],
   ];
@@ -183,13 +184,17 @@ function stage(box, nowMs, play) {
   // [시각, 글, 세기 0~1, 'delay'면 메아리처럼 한쪽으로 늘어지며 옅어짐]. 시각·세기는 보컬 트랙 줄 사이 빈틈의 소리 시작점에서 잼
   const CH = [
     [3.12, '미', 0.6], [3.28, '미', 0.7], [3.40, '미', 0.8], [3.53, '미', 0.9],
-    [5.94, 'you', 0.9], [6.20, 'you', 0.7], [6.42, 'you', 0.8], [6.67, 'you', 0.8],
+    [5.94, 'you', 0.9], [6.42, 'you', 0.8],
     [9.40, 'P4L', 1, 'delay'], [9.66, 'P4L', 0.75, 'delay'], [9.81, 'P4L', 0.55, 'delay'], [10.04, 'P4L', 0.35, 'delay'],
+    [14.12, '걸어', 0.9],
+    [17.42, '해', 0.8], [17.62, '해', 0.9],
+    [19.04, '데', 0.7], [19.22, '데', 0.8], [19.40, '데', 0.9],
+    [20.44, '네', 0.8],
     [22.40, '🐕', 0.8], [22.62, '🐕', 0.9], [22.75, '🐕', 1],
-    [23.58, 'thing', 0.7],
+    [24.99, '', 1, 'ring'], [25.19, '', 0.7, 'ring'], [25.42, '', 0.45, 'ring'], // 인생 뒤 woah 딜레이: 글자 없이 퍼지는 고리
   ];
   // 0:25.6부터 앞 부분을 피치 낮춰 반복 → 배경에 크게 다시 흘림(보컬 엔벨로프 상관 0.69, 같은 속도)
-  const REP = 25.6, REP_END = 48;
+  const REP = 25.6, REP_END = 48, BREAK = 50.9, BREAK_END = 90; // 브레이크 비트: 킥이 빠지는 0:51 ~ 소리가 줄어드는 1:30
   const BGW = [];
   for (let k = 0; k < L.length - 2; k += 2) for (const [times, text] of L[k]) text.split(' ').forEach((w, wi) => BGW.push([times[wi] ?? times[0], w]));
   // 한 화면에 한 줄. 다음 줄까지 0.75초도 안 남는 짧은 줄만 다음 줄과 묶어 최대 두 줄
@@ -213,12 +218,20 @@ function stage(box, nowMs, play) {
   const ease = (dt, r) => 1 - Math.exp(-dt * r);
   const back = (x) => { const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; }; // 살짝 넘쳤다 돌아오는 등장 곡선
   const clamp = (x) => Math.max(0, Math.min(1, x));
-  let chI = 0, bgI = 0, lastT = 0;
+  let chI = 0, bgI = 0, lastT = 0, crowd = [], crI = 0;
+  const mkCrowd = (e) => { // 반복 구간에 쌓이는 이모지
+    const el = document.createElement('span'); el.className = 'stage-emo';
+    if (e.startsWith('img:')) { const im = new Image(); im.src = e.slice(4); im.alt = ''; el.append(im); el.classList.add('img'); } else el.textContent = e;
+    view.append(el);
+    const sp = rnd(500, 1100), d = rnd(0, TAU);
+    return { el, born: performance.now() / 1000, a: rnd(0, TAU), rx: rnd(0.26, 0.46), ry: rnd(0.22, 0.42), ph: rnd(0, TAU), spin: rnd(-40, 40), vx: Math.cos(d) * sp, vy: Math.sin(d) * sp, x: 0, y: 0, rot: 0, swim: e === CROC };
+  };
   let dly = 0;
   const burst = ([, txt, lv, kind], k) => { // 차핑: 근처 글자를 잘라 반복 / delay: 한쪽으로 밀리며 옅어지는 메아리
     const el = document.createElement('span'); el.className = 'stage-chop' + (kind ? ' ' + kind : ''); el.textContent = txt;
     let x, y;
-    if (kind === 'delay') { dly = lv >= 1 ? 1 : dly + 1; x = dly * innerWidth * 0.09; y = dly * innerHeight * 0.07; }
+    if (kind === 'ring') { x = 0; y = 0; }
+    else if (kind === 'delay') { dly = lv >= 1 ? 1 : dly + 1; x = dly * innerWidth * 0.09; y = dly * innerHeight * 0.07; }
     else { const a = k * 2.4 + rnd(-0.4, 0.4), r = rnd(0.18, 0.3); x = Math.cos(a) * r * innerWidth; y = Math.sin(a) * r * innerHeight; }
     el.style.cssText = `--x:${x.toFixed(0)}px;--y:${y.toFixed(0)}px;--r:${kind ? 0 : rnd(-14, 14).toFixed(0)}deg;--lv:${lv}`;
     view.append(el); el.addEventListener('animationend', () => el.remove());
@@ -296,10 +309,11 @@ function stage(box, nowMs, play) {
     view.style.opacity = eS.toFixed(3);
     view.style.setProperty('--pulse', (1 + 0.06 * bS + 0.04 * kS).toFixed(3));
     if (on && !still) {
-      if (t < lastT - 0.3) { chI = 0; bgI = 0; } // 뒤로 감으면 다시
+      if (t < lastT - 0.3) { chI = 0; bgI = 0; crI = 0; crowd.forEach((c) => c.el.remove()); crowd = []; } // 뒤로 감으면 다시
       while (chI < CH.length && CH[chI][0] <= t) { if (t - CH[chI][0] < 0.25) burst(CH[chI], chI); chI++; }
       const tb = t - REP;
       while (bgI < BGW.length && tb >= 0 && t < REP_END && BGW[bgI][0] <= tb) { if (tb - BGW[bgI][0] < 0.4) echo(BGW[bgI][1], bgI); bgI++; }
+      while (crI < G.length - 1 && tb >= G[crI][0]) { if (tb - G[crI][0] < 1) G[crI][2].forEach((e) => crowd.push(mkCrowd(e))); crI++; } // 가사 묶음이 다시 나올 때마다 그 이모지가 쌓임
     }
     lastT = t;
     let gi = -1; for (let j = 0; j < G.length; j++) if (G[j][0] <= t) gi = j;
@@ -340,6 +354,25 @@ function stage(box, nowMs, play) {
         s.el.style.opacity = (Math.min(1, p * 2) * (1 - q)).toFixed(3);
       }
     }
+    // 3) 반복 구간 이모지: 평소엔 가장자리를 돌고, 브레이크 비트에선 빠르게 화면 밖으로 나갔다 반대편에서 들어옴
+    const wild = t >= BREAK && t < BREAK_END;
+    for (const c of crowd) {
+      const p = clamp((T - c.born) / 0.6), e = back(p);
+      if (wild) {
+        const f = dt * (1 + kS), mx = W / 2 + 90, my = H / 2 + 90;
+        c.x += c.vx * f; c.y += c.vy * f;
+        if (c.x > mx) c.x = -mx; else if (c.x < -mx) c.x = mx;
+        if (c.y > my) c.y = -my; else if (c.y < -my) c.y = my;
+        c.rot += c.spin * 8 * dt;
+      } else {
+        const a = c.a + T * 0.2, k = ease(dt, 2);
+        c.x += (Math.cos(a) * W * c.rx - c.x) * k; c.y += (Math.sin(a) * H * c.ry + Math.sin(T * 1.6 + c.ph) * 14 - c.y) * k;
+        c.rot += (Math.sin(T + c.ph) * c.spin - c.rot) * k;
+      }
+      const sc = e * (1 + 0.3 * kS) * (wild ? 1.15 : 0.85);
+      c.el.style.transform = `translate(-50%,-50%) translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${c.rot.toFixed(1)}deg) scale(${sc.toFixed(3)})${c.swim ? ' scaleX(-1)' : ''}`;
+      c.el.style.opacity = Math.min(1, p * 2).toFixed(3);
+    }
     if (!on && moving < 0.1 && eS < 0.003) return stop();
     raf = requestAnimationFrame(frame);
   };
@@ -355,12 +388,12 @@ function stage(box, nowMs, play) {
     hint = Object.assign(document.createElement('button'), { type: 'button', className: 'stage-exit', textContent: '🐊 돌아가기 (Esc)' });
     hint.addEventListener('click', toggle);
     document.body.append(hint);
-    cur = -1; last = 0; chI = 0; bgI = 0; lastT = 0; raf = requestAnimationFrame(frame);
+    cur = -1; last = 0; chI = 0; bgI = 0; lastT = 0; crI = 0; crowd = []; raf = requestAnimationFrame(frame);
   };
   const stop = () => {
     cancelAnimationFrame(raf);
     for (const p of pieces) { p.el.style.transform = ''; p.el.style.opacity = ''; p.el.style.boxShadow = ''; p.el.classList.remove('stage-piece'); }
-    pieces = []; groups = []; view?.remove(); hint?.remove();
+    pieces = []; groups = []; crowd = []; view?.remove(); hint?.remove();
     document.documentElement.classList.remove('staging');
   };
   const toggle = async () => {
@@ -370,7 +403,12 @@ function stage(box, nowMs, play) {
     }
     on = !on;
     if (hint) hint.hidden = !on;
-    if (on) { play(); if (!pieces.length) start(); }
+    if (on) {
+      title.classList.add('loading'); // 첫 재생은 음원을 받는 동안 기다렸다가, 소리가 나기 시작하면 넘어감
+      await play();
+      title.classList.remove('loading');
+      if (on && !pieces.length) start();
+    }
     else for (const g of groups) if (g.out < 0) g.out = performance.now() / 1000;
   };
   title.addEventListener('click', (ev) => { ev.preventDefault(); document.activeElement?.blur(); toggle(); });
