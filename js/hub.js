@@ -313,7 +313,7 @@ function stage(box, nowMs, play) {
     });
     view.append(el);
     if (gi === G.length - 1) el.classList.add('calm');
-    return { el, chars, sprites, out: -1, calm: gi === G.length - 1 };
+    return { el, chars, sprites, emos, out: -1, calm: gi === G.length - 1 };
   };
   const frame = (now) => {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
@@ -363,7 +363,7 @@ function stage(box, nowMs, play) {
       while (chI < CH.length && CH[chI][0] <= t) { if (t - CH[chI][0] < 0.25) burst(CH[chI], chI); chI++; }
       const tb = t - REP;
       while (bgI < BGW.length && tb >= 0 && t < REP_END && BGW[bgI][0] <= tb) { if (tb - BGW[bgI][0] < 0.4) echo(BGW[bgI][1], bgI); bgI++; }
-      while (crI < G.length - 1 && tb >= G[crI][0]) { if (tb - G[crI][0] < 1) G[crI][2].forEach((e) => { if (!crowd.some((c) => c.e === e)) crowd.push(mkCrowd(e)); }); crI++; } // 같은 이모지는 하나만 // 가사 묶음이 다시 나올 때마다 그 이모지가 쌓임
+      while (crI < G.length - 1 && tb >= G[crI][0]) { if (tb - G[crI][0] < 1) G[crI][2].forEach((e) => { if (!crowd.some((c) => c.e === e) && !groups.some((g) => g.out < 0 && g.emos.includes(e))) crowd.push(mkCrowd(e)); }); crI++; } // 화면 전체에서 같은 이모지는 하나만(크레딧 둘레의 커버·헤드폰·악어와도 안 겹치게) // 가사 묶음이 다시 나올 때마다 그 이모지가 쌓임
     }
     lastT = t;
     let gi = -1; for (let j = 0; j < G.length; j++) if (G[j][0] <= t) gi = j;
