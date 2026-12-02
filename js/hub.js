@@ -206,7 +206,7 @@ function egg(box, nowMs, play) {
     kick *= Math.exp(-dt * 5);
     kS += (kick - kS) * ease(dt, 18);
     ang += dt * (0.18 + 0.5 * bS + 0.3 * hS);
-    const W = innerWidth, H = innerHeight, R = Math.min(W, H) * 0.36 * (1 + 0.18 * bS + 0.1 * kS);
+    const W = innerWidth, H = innerHeight, R = Math.min(W, H) * 0.4 * (1 + 0.18 * bS + 0.1 * kS), AX = Math.min(1.6, Math.max(1, W / H)); // 가로로 넓은 화면은 옆으로 더 펼침
     const t = nowMs() / 1000, k = Math.floor(t / SHAPE_SEC) % SHAPES.length;
     const a = ease(dt, on ? 2.2 : 3.2);
     let moving = 0;
@@ -214,7 +214,7 @@ function egg(box, nowMs, play) {
       let tx = 0, ty = 0, tz = 0, ry = 0, sc = 1;
       if (on) {
         const [x, y, z, r] = SHAPES[k](idx / pieces.length, ang, R);
-        tx = W / 2 + x - p.cx; ty = H / 2 + y - p.cy; tz = z; ry = r; sc = p.fit * (1 + 0.08 * kS);
+        tx = W / 2 + x * AX - p.cx; ty = H / 2 + y - p.cy; tz = z; ry = r; sc = p.fit * (1 + 0.08 * kS);
       }
       const st = p.st;
       st.x += (tx - st.x) * a; st.y += (ty - st.y) * a; st.z += (tz - st.z) * a; st.s += (sc - st.s) * a;
@@ -229,7 +229,7 @@ function egg(box, nowMs, play) {
     pieces = [...document.querySelectorAll(SEL)].map((el) => {
       const r = el.getBoundingClientRect();
       el.classList.add('egg-piece');
-      return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, fit: Math.min(1, 220 / Math.max(r.width, r.height * 1.6, 1)), st: { x: 0, y: 0, z: 0, ry: 0, s: 1 } };
+      return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, fit: Math.min(1, 170 / Math.max(r.width, r.height * 1.6, 1)), st: { x: 0, y: 0, z: 0, ry: 0, s: 1 } };
     });
     document.documentElement.classList.add('egg');
     hint = Object.assign(document.createElement('button'), { type: 'button', className: 'egg-hint', textContent: '🐊 되돌리기 (Esc)' });
