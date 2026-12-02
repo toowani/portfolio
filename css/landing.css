@@ -240,6 +240,11 @@ footer a:hover { color: var(--g900); }
 .track-title { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 html.egg, html.egg body { overflow: hidden; } /* 조각 위치를 화면 기준으로 고정하려고 스크롤 잠금 */
 html.egg .egg-piece { transition: none !important; will-change: transform; }
+html.egg .egg-piece { transform-style: preserve-3d; }
+html.egg .egg-part { transition: none !important; }
+html.egg .ev time.egg-part { display: inline-block; } /* 인라인 요소는 transform이 안 먹음 */
+.egg-w { display: inline-block; white-space: nowrap; }
+.egg-ch { display: inline-block; white-space: pre; }
 html.egg .nav { backdrop-filter: none; }
 html.egg .track { position: relative; z-index: 20; box-shadow: 0 12px 40px rgba(0, 29, 58, .18); background: #fff; }
 .egg-hint {
