@@ -235,3 +235,15 @@ footer a:hover { color: var(--g900); }
   .track { grid-template-columns: 48px 1fr auto; grid-template-areas: "play title yt" "play tl tl"; row-gap: 2px; }
   .track-vol { display: none; } /* 휴대폰은 기기 볼륨 버튼으로 (iOS는 웹 볼륨 조절을 무시) */
 }
+
+/* ---------- 이스터에그: 제목 두 번 클릭 → 조각들이 노래에 맞춰 3D로 흩어짐 (hub.js egg) ---------- */
+.track-title { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+html.egg { overflow-x: clip; }
+html.egg .egg-piece { transition: none !important; will-change: transform; }
+html.egg .track { position: relative; z-index: 20; box-shadow: 0 12px 40px rgba(0, 29, 58, .18); background: #fff; }
+.egg-hint {
+  position: fixed; left: 50%; bottom: 24px; z-index: 30; transform: translateX(-50%);
+  padding: 10px 16px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--g900); color: #fff; font: inherit; font-size: 14px; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}

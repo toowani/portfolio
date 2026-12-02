@@ -135,7 +135,7 @@
   const btn = box.querySelector('.track-play'), bar = box.querySelector('.track-bar');
   const cur = box.querySelector('.track-cur'), dur = box.querySelector('.track-dur');
   const fmt = (ms) => { const t = ms / 1000; return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; };
-  let w, ready = false, want = false, seeking = false, d = 0, playing = false;
+  let w, ready = false, want = false, seeking = false, d = 0, playing = false, pos = 0, posAt = 0;
   const set = (on) => { playing = on; box.classList.toggle('playing', on); btn.setAttribute('aria-label', on ? '대표곡 일시정지' : '대표곡 재생'); };
   // 페이지가 다 뜬 뒤 미리 만들어 둠: 첫 클릭에서 바로 재생해야 iOS가 막지 않음
   const init = () => {
@@ -157,6 +157,7 @@
       w.bind(E.PAUSE, () => set(false));
       w.bind(E.FINISH, () => { set(false); bar.value = '0'; cur.textContent = '0:00'; });
       w.bind(E.PLAY_PROGRESS, (e) => {
+        pos = e.currentPosition; posAt = performance.now();
         cur.textContent = fmt(e.currentPosition);
         if (!seeking && d) bar.value = String(Math.round((e.currentPosition / d) * 1000));
       });
@@ -168,8 +169,68 @@
     if (!ready) { want = true; return; }
     playing ? w.pause() : w.play();
   });
+  const nowMs = () => (playing ? pos + performance.now() - posAt : pos);
+  const play = () => { if (!ready) want = true; else if (!playing) w.play(); };
+  egg(box, nowMs, play);
   const vol = box.querySelector('.track-volbar');
   vol.addEventListener('input', () => { if (ready) w.setVolume(Number(vol.value)); });
   bar.addEventListener('input', () => { seeking = true; if (d) cur.textContent = fmt((bar.value / 1000) * d); });
   bar.addEventListener('change', () => { seeking = false; if (ready && d) w.seekTo((bar.value / 1000) * d); });
 })();
+
+// 이스터에그: 대표곡 제목을 두 번 누르면 페이지 조각들이 흩어져 노래(저음·고음·킥)에 맞춰 3D로 춤춘다.
+// 곡 소리 크기 데이터(assets/pseudo-env.json)는 음원에서 0.05초 단위로 미리 뽑아 둔 것 — 위젯 오디오는 교차 출처라 직접 분석 불가.
+function egg(box, nowMs, play) {
+  const title = box.querySelector('.track-title');
+  if (!title || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const SEL = '.nav .wrap > *, .photo-box, .term, .hero h1, .lede, .mail, .socials .btn, .fact, .sec-head, .tl-head, .tl-mark, .ev, .card, footer .wrap > *';
+  let env, on = false, e = 0, k = 0, lastI = -1, last = 0, raf = 0, pieces = [], hint;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    e += ((on ? 1 : 0) - e) * Math.min(1, dt * (on ? 2.5 : 4));
+    const i = Math.floor(nowMs() / 50), n = env.bass.length;
+    const bass = i < n ? env.bass[i] / 99 : 0, high = i < n ? env.high[i] / 99 : 0;
+    if (i !== lastI) { if (env.kickSet.has(i)) k = 1; lastI = i; }
+    k *= Math.exp(-dt * 7);
+    const t = now / 1000;
+    for (const p of pieces) {
+      const s = e * (0.5 + 0.9 * bass + 0.7 * k);
+      const x = p.dx * s + Math.sin(t * 1.1 + p.ph) * 14 * e, y = p.dy * s + Math.cos(t * 0.9 + p.ph) * 14 * e;
+      const z = p.dz * e * (0.4 + bass);
+      p.el.style.transform = `perspective(900px) translate3d(${x}px,${y}px,${z}px) rotateX(${p.rx * e * (0.3 + high)}deg) rotateY(${p.ry * e * (0.3 + high) + Math.sin(t + p.ph) * 8 * e}deg) rotateZ(${p.rz * e * (0.2 + k)}deg) scale(${1 + 0.1 * k * e})`;
+    }
+    if (!on && e < 0.005) return stop();
+    raf = requestAnimationFrame(frame);
+  };
+  const start = () => {
+    const cx = innerWidth / 2, cy = innerHeight / 2;
+    pieces = [...document.querySelectorAll(SEL)].map((el) => {
+      const r = el.getBoundingClientRect(), vx = r.left + r.width / 2 - cx, vy = r.top + r.height / 2 - cy;
+      const len = Math.hypot(vx, vy) || 1, dist = rnd(50, 170);
+      el.classList.add('egg-piece');
+      return { el, dx: (vx / len) * dist, dy: (vy / len) * dist, dz: rnd(-260, 260), rx: rnd(-50, 50), ry: rnd(-50, 50), rz: rnd(-25, 25), ph: rnd(0, 6.3) };
+    });
+    document.documentElement.classList.add('egg');
+    hint = Object.assign(document.createElement('button'), { type: 'button', className: 'egg-hint', textContent: '🐊 되돌리기 (Esc)' });
+    hint.addEventListener('click', toggle);
+    document.body.appendChild(hint);
+    last = 0; raf = requestAnimationFrame(frame);
+  };
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    for (const p of pieces) { p.el.style.transform = ''; p.el.classList.remove('egg-piece'); }
+    pieces = []; hint?.remove();
+    document.documentElement.classList.remove('egg');
+  };
+  const toggle = async () => {
+    if (!env) {
+      env = await fetch('assets/pseudo-env.json').then((r) => r.json());
+      env.kickSet = new Set(env.kick);
+    }
+    on = !on;
+    if (on) { play(); if (!pieces.length) start(); }
+  };
+  title.addEventListener('dblclick', (ev) => { ev.preventDefault(); getSelection()?.removeAllRanges(); toggle(); });
+  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && on) toggle(); });
+}
