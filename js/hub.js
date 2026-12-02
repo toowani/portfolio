@@ -167,7 +167,7 @@ function stage(box, nowMs, play) {
   const CROC = 'img:assets/favicon.svg', COVER = 'img:assets/cover-pseudonecrosis.jpg';
   // [[단어별 발음 시각(초)…] 또는 줄 시작, 글, 클래스]. 시각은 보컬 트랙(whisper 단어 시각 + 소리 시작점)에서 잰 값
   const L = [
-    [[[0.00, 0.34, 0.51], 'back to basic'], [[0.85, 1.02, 1.19], 'do my race'], [[1.42, 1.88, 2.22], '여긴 아냐 어드벤쳐'], [[2.57, 2.86], '되겠지 미로']], ['🔙', '🏁', '🗺️', '🌀'],
+    [[[0.00, 0.24, 0.36], 'back to basic'], [[0.63, 0.79, 0.95], 'do my race'], [[1.20, 1.48, 1.76], '여긴 아냐 어드벤쳐'], [[2.34, 2.68], '되겠지 미로']], ['🔙', '🏁', '🗺️', '🌀'],
     [[[3.68, 4.21, 4.40], '챙겨봐 두 눈'], [[4.58, 4.78, 4.94, 5.12, 5.25], '2 packs on my back'], [[5.39, 5.50, 5.76], 'you kick off']], ['👀', '🎒', '⚽'],
     [[[6.90, 7.13, 7.51], '난 느꼈어 내리막길'], [[8.12, 8.42, 8.72], '여긴 가속이 붙거든']], ['🎢', '🚀'],
     [[[9.06], 'P4L'], [[10.16, 10.48, 10.79], '아님 못해요 brother']], [CROC, '🤝', CROC],
@@ -179,6 +179,12 @@ function stage(box, nowMs, play) {
     [[[26.4], 'PSEUDONECROSIS'], [[27.2, 27.35, 27.5], 'SEMIDIGITAL (feat. wani)', 'credit'], [[27.8, 27.95], 'prod. semidigital', 'credit']], [COVER, '🎧', CROC],
   ];
   const LEAD = 0.2; // 글자가 발음 직전에 자리 잡도록 앞당기는 시간
+  // 마디 사이 보컬 차핑(보컬 트랙 소리 시작점에서 잰 시각)
+  const CH = [[3.12, '미'], [3.28, '미'], [3.40, '미'], [3.53, '미'], [5.96, 'you'], [6.20, 'you'], [6.44, 'you'], [6.69, 'you'], [22.40, '🐕 왈!'], [22.60, '왈!'], [22.75, '🐕 왈!']];
+  // 0:25.6부터 앞 부분을 피치 낮춰 반복 → 배경에 크게 다시 흘림(보컬 엔벨로프 상관 0.69, 같은 속도)
+  const REP = 25.6, REP_END = 48;
+  const BGW = [];
+  for (let k = 0; k < L.length - 2; k += 2) for (const [times, text] of L[k]) text.split(' ').forEach((w, wi) => BGW.push([times[wi] ?? times[0], w]));
   const G = [];
   for (let k = 0; k < L.length; k += 2) G.push([Math.max(0, L[k][0][0][0] - LEAD), L[k], L[k + 1]]);
   const SEL = '.photo-box, .term, .hero h1, .lede, .mail, .socials .btn, .fact, .sec-head, .tl-head, .tl-year, .project-grid > *';
@@ -186,6 +192,19 @@ function stage(box, nowMs, play) {
   const ease = (dt, r) => 1 - Math.exp(-dt * r);
   const back = (x) => { const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; }; // 살짝 넘쳤다 돌아오는 등장 곡선
   const clamp = (x) => Math.max(0, Math.min(1, x));
+  let chI = 0, bgI = 0, lastT = 0;
+  const burst = (txt, k) => { // 차핑: 같은 글자가 메아리처럼 튀어나옴
+    const el = document.createElement('span'); el.className = 'stage-chop'; el.textContent = txt;
+    const a = k * 2.4 + rnd(-0.4, 0.4), r = rnd(0.18, 0.3);
+    el.style.cssText = `--x:${(Math.cos(a) * r * innerWidth).toFixed(0)}px;--y:${(Math.sin(a) * r * innerHeight).toFixed(0)}px;--r:${rnd(-14, 14).toFixed(0)}deg`;
+    view.append(el); el.addEventListener('animationend', () => el.remove());
+  };
+  const echo = (w, k) => {
+    if (view.querySelectorAll('.stage-echo').length >= 9) return; // 너무 빽빽하면 건너뜀 // 피치 낮춘 반복: 배경에 늘어진 큰 글자가 천천히 흐름
+    const el = document.createElement('span'); el.className = 'stage-echo' + (k % 3 === 0 ? ' fill' : ''); el.textContent = w;
+    el.style.cssText = `--y:${rnd(-42, 42).toFixed(0)}vh;--d:${rnd(4, 6).toFixed(1)}s;--dir:${k % 2 ? 1 : -1}`;
+    view.prepend(el); el.addEventListener('animationend', () => el.remove());
+  };
   let env, on = false, raf = 0, last = 0, pieces = [], view, groups = [], cur = -1, hint, eS = 0, bS = 0, hS = 0, kick = 0, kS = 0, lastI = -1;
   const level = (arr, f) => { const i = Math.floor(f), t = f - i; return ((arr[i] ?? 0) * (1 - t) + (arr[i + 1] ?? 0) * t) / 99; };
 
@@ -218,7 +237,8 @@ function stage(box, nowMs, play) {
       view.append(sp);
     });
     view.append(el);
-    return { el, chars, sprites, out: -1 };
+    if (gi === G.length - 1) el.classList.add('calm');
+    return { el, chars, sprites, out: -1, calm: gi === G.length - 1 };
   };
   const frame = (now) => {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
@@ -251,6 +271,13 @@ function stage(box, nowMs, play) {
     // 2) 가사 묶음
     view.style.opacity = eS.toFixed(3);
     view.style.setProperty('--pulse', (1 + 0.06 * bS + 0.04 * kS).toFixed(3));
+    if (on && !still) {
+      if (t < lastT - 0.3) { chI = 0; bgI = 0; } // 뒤로 감으면 다시
+      while (chI < CH.length && CH[chI][0] <= t) { if (t - CH[chI][0] < 0.25) burst(CH[chI][1], chI); chI++; }
+      const tb = t - REP;
+      while (bgI < BGW.length && tb >= 0 && t < REP_END && BGW[bgI][0] <= tb) { if (tb - BGW[bgI][0] < 0.4) echo(BGW[bgI][1], bgI); bgI++; }
+    }
+    lastT = t;
     let gi = -1; for (let j = 0; j < G.length; j++) if (G[j][0] <= t) gi = j;
     if (on && gi !== cur) {
       for (const g of groups) if (g.out < 0) g.out = T;
@@ -265,7 +292,7 @@ function stage(box, nowMs, play) {
       const q = g.out < 0 ? 0 : clamp((T - g.out) / 0.8);
       g.chars.forEach((c, n) => {
         const p = still ? 1 : clamp((t - c.at) / 0.25), e = back(p);
-        const jx = Math.sin(T * 40 + c.ph) * hS * 2.5, bounce = -Math.abs(Math.sin(n * 0.9 + T * 2)) * kS * 18;
+        const jx = g.calm ? 0 : Math.sin(T * 40 + c.ph) * hS * 2.5, bounce = g.calm ? 0 : -Math.abs(Math.sin(n * 0.9 + T * 2)) * kS * 18;
         const x = c.dx * (1 - e) + c.ox * q * 420 + jx, y = c.dy * (1 - e) + c.oy * q * 300 + bounce + q * q * 200;
         const z = c.dz * (1 - e) - q * 400, r = c.r * (1 - e) + c.ox * q * 180;
         c.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotate(${r.toFixed(1)}deg)`;
@@ -303,7 +330,7 @@ function stage(box, nowMs, play) {
     hint = Object.assign(document.createElement('button'), { type: 'button', className: 'stage-exit', textContent: '🐊 돌아가기 (Esc)' });
     hint.addEventListener('click', toggle);
     document.body.append(hint);
-    cur = -1; last = 0; raf = requestAnimationFrame(frame);
+    cur = -1; last = 0; chI = 0; bgI = 0; lastT = 0; raf = requestAnimationFrame(frame);
   };
   const stop = () => {
     cancelAnimationFrame(raf);

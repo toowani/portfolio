@@ -300,3 +300,27 @@ html[data-theme="dark"] .wani-art [fill="#191f28"] { fill: var(--g900); }
 html[data-theme="dark"] .org { background: #fff; } /* 회사·학교 로고는 흰 바탕 그대로 */
 /* 좁은 화면: 곡 제목 뜻풀이를 제목이 아니라 플레이어 상자 기준으로 띄워 화면 밖으로 안 나가게(가로 스크롤 방지) */
 @media (max-width: 560px) { .track { position: relative; } .word { position: static; } .word-note { left: 0; max-width: 100%; } }
+
+/* 이스터에그: 보컬 차핑(같은 소리 반복) 팝 + 0:25.6 이후 피치 낮춘 반복을 배경에 늘어진 큰 글자로 */
+.stage-chop {
+  position: absolute; left: 50%; top: 50%; font-size: clamp(40px, 6vw, 96px); font-weight: 900; color: var(--blue); letter-spacing: -.03em;
+  pointer-events: none; animation: chop .65s cubic-bezier(.2, 1.6, .4, 1) forwards;
+}
+@keyframes chop {
+  0% { opacity: 0; transform: translate(-50%, -50%) translate(var(--x), var(--y)) rotate(var(--r)) scale(.3); }
+  25% { opacity: 1; transform: translate(-50%, -50%) translate(var(--x), var(--y)) rotate(var(--r)) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -50%) translate(calc(var(--x) * 1.25), calc(var(--y) * 1.25)) rotate(var(--r)) scale(.9); }
+}
+.stage-echo {
+  position: absolute; left: 50%; top: 50%; z-index: -1; white-space: nowrap; pointer-events: none;
+  font-size: clamp(90px, 16vw, 260px); font-weight: 900; letter-spacing: -.05em; line-height: 1;
+  color: transparent; -webkit-text-stroke: 2px rgba(49, 130, 246, .2);
+  animation: echo var(--d) linear forwards;
+}
+.stage-echo.fill { color: rgba(177, 151, 252, .09); -webkit-text-stroke: 0; }
+@keyframes echo {
+  0% { opacity: 0; transform: translate(calc(-50% + var(--dir) * 30vw), calc(-50% + var(--y))) scale(1, 1.6); }
+  15%, 75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% - var(--dir) * 30vw), calc(-50% + var(--y))) scale(1, 1.6); }
+}
+.stage-group.calm { --pulse: 1; padding: .5em .9em; border-radius: 28px; background: rgba(var(--glow), .82); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } /* 크레딧은 흔들림 없이, 배경 글자 위에서도 읽히게 */
