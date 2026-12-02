@@ -221,7 +221,7 @@ function egg(box, nowMs, play) {
         const y1 = y * cX - z * sX, z1 = y * sX + z * cX;
         const x2 = x * cY + z1 * sY, z2 = -x * sY + z1 * cY;
         tx = W / 2 + x2 - p.cx; ty = H / 2 + y1 - p.cy; tz = z2 * 1.4;
-        ry = r + yaw * 57.3; rx = tilt * 57.3 * 0.8 + Math.sin(ang * 2 + idx) * 12; rz = Math.sin(ang + idx * 0.7) * 14 * (0.5 + kS);
+        ry = Math.max(-48, Math.min(48, r * 0.6 + yaw * 30)); rx = tilt * 57.3 * 0.5 + Math.sin(ang * 2 + idx) * 10; // 옆으로 너무 돌면 선처럼 얇아져서 ±48°로 제한 rz = Math.sin(ang + idx * 0.7) * 14 * (0.5 + kS);
         sc = p.fit * (1 + 0.08 * kS);
       }
       const st = p.st;
