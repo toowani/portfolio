@@ -11,53 +11,49 @@
    값이 이긴다. 옛 변수명은 별칭으로 남겨 기존 소비자가 깨지지 않게 함.
    ========================================================================== */
 
-:root {
-  /* ---- 표면 ---- */
-  --bg-top: #0a1410;
-  --bg-bottom: #0c1b15;
-  --panel: #10211a;
-  --panel-alt: #0d1b15;
-  --fg: #f1f7f2;
-  --fg-dim: #a9c9b3;
-  --fg-faint: #5f7f6b;
-  --line: rgba(169, 201, 179, 0.16);
-  --line-strong: rgba(170, 213, 158, 0.42);
+:root, body[data-theme="light"] {
+  /* 2026-12: 첫 화면(landing.css)의 toss.tech 톤으로 통일 — 흰 바탕 · 회색 위계 · 파란 포인트, 라이트 고정 */
+  --bg-top: #ffffff;
+  --bg-bottom: #ffffff;
+  --panel: #ffffff;
+  --panel-alt: #f9fafb;
+  --fg: #191f28;
+  --fg-dim: #4e5968;
+  --fg-faint: #8b95a1;
+  --line: #e5e8eb;
+  --line-strong: #3182f6;
 
-  /* ---- 강조색: 연한 초록 (기존 hub 그대로) ---- */
-  --acc: #aad59e;
-  --acc-glow: #cdeec0;
-  --acc-dark: #6fa562;
-  --acc-soft: rgba(170, 213, 158, 0.14);
-  --on-acc: #07130c;
-  --acc-rgb: 170, 213, 158;
+  --acc: #3182f6;
+  --acc-glow: #3182f6;
+  --acc-dark: #1b64da;
+  --acc-soft: #e8f3ff;
+  --on-acc: #ffffff;
+  --acc-rgb: 49, 130, 246;
 
-  /* ---- 그림자 · 글로우 ---- */
-  --shadow-sm: 0 2px 10px rgba(2, 10, 6, 0.35);
-  --shadow-md: 0 14px 32px rgba(2, 10, 6, 0.45);
-  --shadow-lg: 0 22px 50px rgba(2, 10, 6, 0.55);
-  --glow-sm: 0 0 0 1px var(--line-strong), 0 0 18px rgba(170, 213, 158, 0.22);
-  --glow-md: 0 0 0 1px var(--line-strong), 0 0 32px rgba(170, 213, 158, 0.32);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.08);
+  --glow-sm: 0 0 0 1px var(--line), 0 6px 16px rgba(0, 0, 0, 0.05);
+  --glow-md: 0 0 0 1px var(--line), 0 10px 28px rgba(0, 0, 0, 0.07);
 
-  /* ---- 서체 · 모서리 ---- */
-  --font-gothic: "Baloo 2", "Gothic A1", "Apple SD Gothic Neo", sans-serif;
-  --font-display: "Gothic A1", "Pretendard", "Apple SD Gothic Neo", sans-serif;
-  --font-body: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --radius: 18px;
-  --radius-sm: 10px;
+  --font-gothic: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif;
+  --font-display: var(--font-gothic);
+  --font-body: var(--font-gothic);
+  --radius: 20px;
+  --radius-sm: 12px;
   --radius-pill: 999px;
   --ease-spring: cubic-bezier(.32,.72,0,1);
 
-  /* ---- 옛 이름 별칭 ---- */
-  --bg: var(--bg-bottom);
+  --bg: #ffffff;
   --dim: var(--fg-dim);
-  --c1: #d3e6d8;
-  --c2: #8fb39c;
+  --c1: #333d4b;
+  --c2: #6b7684;
   --hairline: var(--line);
-  --stroke-strong: var(--line-strong);
-  --chip: rgba(169, 201, 179, 0.06);
-  --glass-bg: rgba(10, 20, 16, 0.55);
-  --glass-blur: blur(12px) saturate(140%);
-  --inner-hl: inset 0 1px 0 rgba(255,255,255,.06);
+  --stroke-strong: #d1d6db;
+  --chip: #f2f4f6;
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --glass-blur: saturate(180%) blur(12px);
+  --inner-hl: none;
   --shadow-glass: var(--shadow-md);
   --r-s: var(--radius-sm);
   --r-m: var(--radius);
@@ -66,43 +62,12 @@
   --kr: var(--font-body);
 }
 
-body[data-theme="light"] {
-  --bg-top: #f4f8f2;
-  --bg-bottom: #e8f0e5;
-  --panel: #ffffff;
-  --panel-alt: #f3f8f1;
-  --fg: #152019;
-  --fg-dim: #4f6b58;
-  --fg-faint: #8aa393;
-  --line: rgba(21, 32, 25, 0.12);
-  --line-strong: rgba(111, 165, 98, 0.5);
-
-  --acc: #6fa562;
-  --acc-glow: #8ec47f;
-  --acc-dark: #4f8546;
-  --acc-soft: rgba(111, 165, 98, 0.14);
-  --on-acc: #ffffff;
-  --acc-rgb: 111, 165, 98;
-
-  --shadow-sm: 0 2px 10px rgba(20, 40, 25, 0.08);
-  --shadow-md: 0 14px 32px rgba(20, 40, 25, 0.12);
-  --shadow-lg: 0 22px 50px rgba(20, 40, 25, 0.16);
-  --glow-sm: 0 0 0 1px var(--line-strong), 0 0 18px rgba(111, 165, 98, 0.22);
-  --glow-md: 0 0 0 1px var(--line-strong), 0 0 32px rgba(111, 165, 98, 0.28);
-
-  --c1: #2f4a38;
-  --c2: #5e7d69;
-  --chip: rgba(21, 32, 25, 0.05);
-  --glass-bg: rgba(255, 255, 255, 0.6);
-  --inner-hl: inset 0 1px 0 rgba(255,255,255,.7);
-}
-
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
 
 html {
   background: var(--bg-bottom);
-  color-scheme: dark;
+  color-scheme: light;
   scroll-behavior: smooth;
 }
 body[data-theme="light"] { color-scheme: light; }
@@ -425,3 +390,20 @@ main { position: relative; z-index: 1; }
   .site-header .brand small { display: none; }
   .pill-btn, .back-link { padding: 0.5rem 0.8rem; font-size: 0.7rem; }
 }
+
+/* ---------- toss 톤 덮어쓰기: 글로우 배경·그라데이션 글자 끄기, 헤더는 첫 화면 .nav와 같게 ---------- */
+body { word-break: keep-all; letter-spacing: -0.01em; }
+body::before { display: none; }
+.chrome-text { background: none; -webkit-text-fill-color: currentColor; color: var(--fg); filter: none; }
+.site-header .brand small, .back-link, .pill-btn, .site-footer, .section-title .idx { text-transform: none; letter-spacing: 0; }
+:root, body[data-theme="light"] { --panel-alt: #ffffff; }
+.gothic { letter-spacing: -0.03em; font-weight: 800; }
+.site-header { background: rgba(255, 255, 255, 0.9); border-bottom: 1px solid #f2f4f6; box-shadow: none; }
+.site-header .brand { letter-spacing: -0.03em; font-weight: 800; }
+.hero h1 { letter-spacing: -0.035em; font-weight: 800; }
+.eyebrow { color: var(--acc); letter-spacing: 0; text-transform: none; font-weight: 700; }
+.pill-btn, .back-link { background: #f2f4f6; border-color: transparent; color: var(--fg-dim); font-weight: 700; }
+.pill-btn:hover, .back-link:hover { background: #e5e8eb; color: var(--fg); box-shadow: none; transform: none; }
+.add-btn { background: var(--acc); }
+#btn-theme { display: none; }
+.site-footer { text-transform: none; letter-spacing: 0; }

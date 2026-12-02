@@ -287,3 +287,9 @@ a.ref { color: var(--acc-glow); text-decoration: underline; text-underline-offse
 .hide-btn:hover { color: var(--fg); border-color: var(--line-strong); }
 .new-row .hide-btn { margin-left: auto; }
 .qa-item.hidden-item { opacity: 0.55; }
+
+/* 2026-12 toss 톤: 강조색(발표)이 파랑이 되어 '기타'는 회색으로 구분 */
+.lg.k-other, .tl-kind.k-other { color: var(--fg-faint); }
+.cal-chip.k-other { border-color: var(--fg-faint); background: #f2f4f6; }
+.cal-dots i.k-other { background: var(--fg-faint); }
+.tl-kind.k-other { border-color: var(--line); }

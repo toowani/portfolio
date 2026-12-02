@@ -3,28 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>개인정보처리방침 — WANI.SYS</title>
+<title>개인정보처리방침 — toowani</title>
 <meta name="description" content="toowani.com 및 하위 프로젝트에 적용되는 개인정보처리방침. Cloudflare Access + Google 로그인으로 처리되는 이메일 주소의 수집·이용·위탁 내역을 안내합니다.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website">
-<meta property="og:title" content="개인정보처리방침 — WANI.SYS">
+<meta property="og:title" content="개인정보처리방침 — toowani">
 <meta property="og:description" content="toowani.com 및 하위 프로젝트에 적용되는 개인정보처리방침.">
 <meta property="og:url" content="https://toowani.com/privacy">
 <link rel="canonical" href="https://toowani.com/privacy">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
-<meta name="theme-color" content="#0a1410">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Gothic+A1:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#ffffff">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="../shared/tokens.css">
-<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/style.css?v=2">
 </head>
 <body>
 
 <header class="site-header">
   <div class="brand-group">
     <a class="brand" href="../">
-      <span class="chrome-text gothic">WANI.SYS</span>
+      <span class="gothic">toowani<b style="color:var(--acc)">.</b></span>
       <small>privacy policy</small>
     </a>
   </div>
@@ -123,14 +121,14 @@
 </main>
 
 <footer class="site-footer">
-  WANI · @toowani · <a href="mailto:contact@toowani.com">contact@toowani.com</a> · <a href="../">← WANI.SYS</a>
+  WANI · @toowani · <a href="mailto:contact@toowani.com">contact@toowani.com</a> · <a href="../">← toowani.com</a>
 </footer>
 
 <script>
 (function () {
   "use strict";
   var body = document.body;
-  var theme = localStorage.getItem("wani-hub-theme") || "dark";
+  var theme = "light"; // 2026-12 toss 톤 통일: 라이트 고정
   if (theme === "light") body.dataset.theme = "light";
 
   var btn = document.getElementById("btn-theme");

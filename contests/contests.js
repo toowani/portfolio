@@ -13,7 +13,7 @@
   var body = document.body;
 
   /* ---------- 테마 (hub와 같은 키 공유) ---------- */
-  var theme = localStorage.getItem("wani-hub-theme") || "dark";
+  var theme = "light"; // 2026-12 toss 톤 통일: 라이트 고정
   if (theme === "light") body.dataset.theme = "light";
   var themeBtn = $("#btn-theme");
   function syncThemeBtn() { themeBtn.textContent = theme === "light" ? "◐ Dark" : "◐ Light"; }

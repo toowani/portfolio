@@ -203,3 +203,14 @@ body[data-theme="light"] .chip[data-cat].on { color: #fff; }
   .chips-label { display: none; }
   .header-right { gap: 0.4rem; }
 }
+
+/* ---------- 2026-12 toss 톤: 대문자 자간·색 띠·그라데이션 정리 ---------- */
+body[data-theme="light"] { --field-bg: #f2f4f6; --info: #3182f6; --danger: #f04452; --warn: #ffb331; }
+.stat { background: #f9fafb; border: 0; box-shadow: none; }
+.stat::before { display: none; }
+.stat-l, .chips-label { letter-spacing: 0; text-transform: none; }
+.select { border-color: transparent; }
+.dday { border-color: transparent; }
+.item { background: #fff; }
+.chip.on { box-shadow: none; }
+.chip[data-cat="ai"].on, .chip[data-cat="startup"].on, .chip[data-cat="video"].on { background: var(--acc); color: #fff; }

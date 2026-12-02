@@ -88,7 +88,7 @@
   // 레이더와 같은 테마 키를 쓴다
   function initTheme() {
     var body = document.body, btn = $("#btn-theme");
-    var theme = lsGet("wani-hub-theme") || "dark";
+    var theme = "light"; // 2026-12 toss 톤 통일: 라이트 고정
     if (theme === "light") body.dataset.theme = "light";
     function sync() { btn.textContent = theme === "light" ? "◐ Dark" : "◐ Light"; }
     sync();
