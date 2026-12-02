@@ -187,7 +187,7 @@
 function egg(box, nowMs, play) {
   const title = box.querySelector('.track-title');
   if (!title || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const SEL = '.nav .wrap > *, .photo-box, .hero h1, .lede, .mail, .socials .btn, .fact, .sec-head, .tl-mark, .ev, .card, footer .wrap > *';
+  const SEL = '.nav .wrap > *, .photo-box, .term, .hero h1, .lede, .mail, .socials .btn, .fact, .sec-head, .tl-mark, .ev, .card, footer .wrap > *';
   const PARTS = '.ev > .org, .ev time, .ev p, .ev .acts, .fact span, .card .repo-owner, .card p, .card .more';
   const TEXT = '.hero h1, .lede, .socials .btn, .fact strong, .ev h3, .card h3, .sec-head h2';
   const SHAPE_SEC = 9.6, TAU = Math.PI * 2, MAX_CH = 700;
@@ -247,7 +247,7 @@ function egg(box, nowMs, play) {
         const [x, y, z] = SHAPES[k](idx / n, ang, R, L, n);
         const y1 = y * cX - z * sX, z1 = y * sX + z * cX, x2 = x * cY + z1 * sY, z2 = -x * sY + z1 * cY;
         tx = CX + x2 - p.cx; ty = CY + y1 - p.cy; tz = z2 * 1.3;
-        rx = tilt * 30 + Math.sin(ang * 2 + idx) * 12; ry = Math.max(-45, Math.min(45, Math.sin(ang + idx) * 35 + yaw * 30)); rz = Math.sin(ang + idx * 0.7) * 12 * (0.5 + kS);
+        rx = tilt * 25 + Math.sin(ang * 2 + idx) * 8; ry = Math.max(-30, Math.min(30, Math.sin(ang + idx) * 22 + yaw * 20)); rz = Math.sin(ang + idx * 0.7) * 12 * (0.5 + kS);
         sc = p.fit * (1 + 0.1 * kS);
       }
       const st = p.st;
