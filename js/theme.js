@@ -22,4 +22,9 @@
   window.toowaniTheme = { get: get, set: set, paint: paint };
   h.dataset.theme = get();
   document.addEventListener("DOMContentLoaded", function () { paint(get()); });
+  // 자체 클릭 처리가 없는 버튼(첫 화면)만: data-theme-toggle="auto"
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest('[data-theme-toggle="auto"]');
+    if (b) set(h.dataset.theme === "dark" ? "light" : "dark");
+  });
 })();
