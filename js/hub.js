@@ -334,8 +334,8 @@ function stage(box, nowMs, play) {
       st.opacity = bgOn.toFixed(3);
       st.setProperty('--rot', `${rot.toFixed(1)}deg`);
       st.setProperty('--s', (1 + 0.18 * bS + 0.22 * bH).toFixed(3));
-      st.setProperty('--g', (0.15 + 0.6 * bH).toFixed(3));
-      st.setProperty('--ray', (0.035 + 0.06 * sH + 0.03 * hS).toFixed(3));
+      st.setProperty('--g', (0.06 + 0.22 * bH).toFixed(3));
+      st.setProperty('--ray', (0.02 + 0.035 * sH + 0.015 * hS).toFixed(3));
       st.setProperty('--hue', `${(sH * 15).toFixed(0)}deg`);
     }
     eS += ((on ? 1 : 0) - eS) * ease(dt, on ? 2.4 : 3.5);

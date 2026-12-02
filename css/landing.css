@@ -367,6 +367,6 @@ html[data-theme="dark"] .org { background: #fff; } /* 회사·학교 로고는 �
   background: radial-gradient(circle at 50% 50%, rgba(49, 130, 246, var(--g, .1)), rgba(177, 151, 252, calc(var(--g, .1) * .5)) 35%, transparent 70%);
   transform: scale(var(--s, 1));
 }
-.stage-bg i { position: absolute; left: 50%; top: 50%; width: 30vmin; height: 30vmin; margin: -15vmin 0 0 -15vmin; border-radius: 50%; border: 4px solid rgba(49, 130, 246, .5); box-shadow: 0 0 30px rgba(177, 151, 252, .5), inset 0 0 30px rgba(49, 130, 246, .3); animation: bgwave .8s cubic-bezier(.1, .7, .3, 1) forwards; z-index: 1; }
+.stage-bg i { position: absolute; left: 50%; top: 50%; width: 30vmin; height: 30vmin; margin: -15vmin 0 0 -15vmin; border-radius: 50%; border: 3px solid rgba(49, 130, 246, .22); box-shadow: 0 0 30px rgba(177, 151, 252, .2), inset 0 0 30px rgba(49, 130, 246, .12); animation: bgwave .8s cubic-bezier(.1, .7, .3, 1) forwards; z-index: 1; }
 @keyframes bgwave { from { transform: scale(.3); opacity: 1; } to { transform: scale(4.5); opacity: 0; } }
-html[data-theme="dark"] .stage-bg i { border-color: rgba(76, 150, 255, .6); }
+html[data-theme="dark"] .stage-bg i { border-color: rgba(76, 150, 255, .3); }
