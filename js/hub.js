@@ -178,38 +178,58 @@
   bar.addEventListener('change', () => { seeking = false; if (ready && d) w.seekTo((bar.value / 1000) * d); });
 })();
 
-// 이스터에그: 대표곡 제목을 두 번 누르면 페이지 조각들이 흩어져 노래(저음·고음·킥)에 맞춰 3D로 춤춘다.
+// 이스터에그: 대표곡 제목을 두 번 누르면 페이지 조각들이 화면 가운데로 모여 나선·회오리·고리·구 모양을 돌며 노래에 맞춰 움직인다.
 // 곡 소리 크기 데이터(assets/pseudo-env.json)는 음원에서 0.05초 단위로 미리 뽑아 둔 것 — 위젯 오디오는 교차 출처라 직접 분석 불가.
+// 부드러움: 모든 값은 목표값을 지수 감쇠로 따라가게 해서 데이터 계단·위치 점프가 화면에 드러나지 않게 함.
 function egg(box, nowMs, play) {
   const title = box.querySelector('.track-title');
   if (!title || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const SEL = '.nav .wrap > *, .photo-box, .term, .hero h1, .lede, .mail, .socials .btn, .fact, .sec-head, .tl-head, .tl-mark, .ev, .card, footer .wrap > *';
-  let env, on = false, e = 0, k = 0, lastI = -1, last = 0, raf = 0, pieces = [], hint;
-  const rnd = (a, b) => a + Math.random() * (b - a);
+  const SEL = '.nav .wrap > *, .photo-box, .term, .hero h1, .lede, .mail, .socials .btn, .fact, .sec-head, .tl-mark, .ev, .card, footer .wrap > *';
+  const SHAPE_SEC = 9.6, TAU = Math.PI * 2;
+  let env, on = false, raf = 0, last = 0, pieces = [], hint, ang = 0, bS = 0, hS = 0, kick = 0, kS = 0, lastI = -1;
+  const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
+  const level = (arr, f) => { const i = Math.floor(f), t = f - i; return ((arr[i] ?? 0) * (1 - t) + (arr[i + 1] ?? 0) * t) / 99; };
+  // 모양: u = 조각 순번(0~1), a = 회전각, R = 반지름 → [x, y, z, 조각 기울기Y(±50°, 글자가 뒤집혀 보이지 않게)]
+  const SHAPES = [
+    (u, a, R) => { const r = R * (0.12 + 0.88 * u), t = u * 3 * TAU + a; return [r * Math.cos(t), r * Math.sin(t) * 0.75, (0.5 - u) * 240, 0]; }, // 나선 은하
+    (u, a, R) => { const t = u * 5 * TAU + a * 1.6, r = R * (0.25 + 0.55 * u); return [r * Math.cos(t), (u - 0.5) * R * 1.9, r * Math.sin(t), -Math.sin(t) * 50]; }, // 회오리(헬릭스)
+    (u, a, R) => { const t = u * TAU + a; return [R * 1.05 * Math.cos(t), Math.sin(t * 3 + a * 2) * R * 0.25, R * 1.05 * Math.sin(t), -Math.cos(t) * 50]; }, // 3D 고리
+    (u, a, R) => { const y = 1 - 2 * u, r = Math.sqrt(1 - y * y), t = u * 2.4 * pieces.length + a; return [R * 0.85 * r * Math.cos(t), R * 0.85 * y, R * 0.85 * r * Math.sin(t), -Math.sin(t) * 50]; }, // 구
+  ];
   const frame = (now) => {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    e += ((on ? 1 : 0) - e) * Math.min(1, dt * (on ? 2.5 : 4));
-    const i = Math.floor(nowMs() / 50), n = env.bass.length;
-    const bass = i < n ? env.bass[i] / 99 : 0, high = i < n ? env.high[i] / 99 : 0;
-    if (i !== lastI) { if (env.kickSet.has(i)) k = 1; lastI = i; }
-    k *= Math.exp(-dt * 7);
-    const t = now / 1000;
-    for (const p of pieces) {
-      const s = e * (0.5 + 0.9 * bass + 0.7 * k);
-      const x = p.dx * s + Math.sin(t * 1.1 + p.ph) * 14 * e, y = p.dy * s + Math.cos(t * 0.9 + p.ph) * 14 * e;
-      const z = p.dz * e * (0.4 + bass);
-      p.el.style.transform = `perspective(900px) translate3d(${x}px,${y}px,${z}px) rotateX(${p.rx * e * (0.3 + high)}deg) rotateY(${p.ry * e * (0.3 + high) + Math.sin(t + p.ph) * 8 * e}deg) rotateZ(${p.rz * e * (0.2 + k)}deg) scale(${1 + 0.1 * k * e})`;
-    }
-    if (!on && e < 0.005) return stop();
+    const f = nowMs() / 50, n = env.bass.length;
+    bS += (level(env.bass, f) - bS) * ease(dt, 6);
+    hS += (level(env.high, f) - hS) * ease(dt, 6);
+    const i = Math.floor(f);
+    if (i !== lastI) { if (env.kickSet.has(i)) kick = 1; lastI = i; }
+    kick *= Math.exp(-dt * 5);
+    kS += (kick - kS) * ease(dt, 18);
+    ang += dt * (0.18 + 0.5 * bS + 0.3 * hS);
+    const W = innerWidth, H = innerHeight, R = Math.min(W, H) * 0.36 * (1 + 0.18 * bS + 0.1 * kS);
+    const t = nowMs() / 1000, k = Math.floor(t / SHAPE_SEC) % SHAPES.length;
+    const a = ease(dt, on ? 2.2 : 3.2);
+    let moving = 0;
+    pieces.forEach((p, idx) => {
+      let tx = 0, ty = 0, tz = 0, ry = 0, sc = 1;
+      if (on) {
+        const [x, y, z, r] = SHAPES[k](idx / pieces.length, ang, R);
+        tx = W / 2 + x - p.cx; ty = H / 2 + y - p.cy; tz = z; ry = r; sc = p.fit * (1 + 0.08 * kS);
+      }
+      const st = p.st;
+      st.x += (tx - st.x) * a; st.y += (ty - st.y) * a; st.z += (tz - st.z) * a; st.s += (sc - st.s) * a;
+      st.ry += (ry - st.ry) * a;
+      moving = Math.max(moving, Math.abs(st.x), Math.abs(st.y), Math.abs(st.z), Math.abs(st.s - 1) * 100);
+      p.el.style.transform = `perspective(1000px) translate3d(${st.x.toFixed(1)}px,${st.y.toFixed(1)}px,${st.z.toFixed(1)}px) rotateY(${st.ry.toFixed(1)}deg) scale(${st.s.toFixed(3)})`;
+    });
+    if (!on && moving < 0.5) return stop();
     raf = requestAnimationFrame(frame);
   };
   const start = () => {
-    const cx = innerWidth / 2, cy = innerHeight / 2;
     pieces = [...document.querySelectorAll(SEL)].map((el) => {
-      const r = el.getBoundingClientRect(), vx = r.left + r.width / 2 - cx, vy = r.top + r.height / 2 - cy;
-      const len = Math.hypot(vx, vy) || 1, dist = rnd(50, 170);
+      const r = el.getBoundingClientRect();
       el.classList.add('egg-piece');
-      return { el, dx: (vx / len) * dist, dy: (vy / len) * dist, dz: rnd(-260, 260), rx: rnd(-50, 50), ry: rnd(-50, 50), rz: rnd(-25, 25), ph: rnd(0, 6.3) };
+      return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, fit: Math.min(1, 220 / Math.max(r.width, r.height * 1.6, 1)), st: { x: 0, y: 0, z: 0, ry: 0, s: 1 } };
     });
     document.documentElement.classList.add('egg');
     hint = Object.assign(document.createElement('button'), { type: 'button', className: 'egg-hint', textContent: '🐊 되돌리기 (Esc)' });
@@ -229,6 +249,7 @@ function egg(box, nowMs, play) {
       env.kickSet = new Set(env.kick);
     }
     on = !on;
+    if (hint) hint.hidden = !on;
     if (on) { play(); if (!pieces.length) start(); }
   };
   title.addEventListener('dblclick', (ev) => { ev.preventDefault(); getSelection()?.removeAllRanges(); toggle(); });

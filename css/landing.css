@@ -238,8 +238,9 @@ footer a:hover { color: var(--g900); }
 
 /* ---------- 이스터에그: 제목 두 번 클릭 → 조각들이 노래에 맞춰 3D로 흩어짐 (hub.js egg) ---------- */
 .track-title { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-html.egg { overflow-x: clip; }
+html.egg, html.egg body { overflow: hidden; } /* 조각 위치를 화면 기준으로 고정하려고 스크롤 잠금 */
 html.egg .egg-piece { transition: none !important; will-change: transform; }
+html.egg .nav { backdrop-filter: none; }
 html.egg .track { position: relative; z-index: 20; box-shadow: 0 12px 40px rgba(0, 29, 58, .18); background: #fff; }
 .egg-hint {
   position: fixed; left: 50%; bottom: 24px; z-index: 30; transform: translateX(-50%);
