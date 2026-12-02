@@ -209,12 +209,20 @@ footer a:hover { color: var(--g900); }
 /* ---------- 히어로 대표곡: 한 줄 플레이어 (소리는 숨은 YouTube 플레이어, hub.js) ---------- */
 .track {
   position: relative; margin-top: 20px; max-width: 560px;
-  display: grid; grid-template-columns: 40px auto 1fr 28px; grid-template-areas: "play title tl yt";
+  display: grid; grid-template-columns: 48px auto 1fr 28px; grid-template-areas: "play title tl yt";
   align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 16px; background: var(--g100);
 }
-.track-play { grid-area: play; width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; background: var(--blue); color: #fff; }
-.track-play:hover { background: #1b64da; }
-.track-play svg { width: 18px; height: 18px; }
+.track-play { grid-area: play; position: relative; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; background: none; color: #fff; }
+/* 앨범 커버를 CD처럼: 동그랗게 자르고 가운데 구멍, 재생 중엔 회전 */
+.track-disc { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  -webkit-mask-image: radial-gradient(circle, transparent 3px, #000 3.5px); mask-image: radial-gradient(circle, transparent 3px, #000 3.5px);
+  animation: spin 4s linear infinite; animation-play-state: paused; }
+.track.playing .track-disc { animation-play-state: running; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.track-play svg { position: relative; width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); transition: opacity .2s; }
+.track.playing .track-play svg { opacity: 0; }
+.track.playing .track-play:hover svg, .track-play:focus-visible svg { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .track-disc { animation: none; } }
 .track-play .i-pause, .track.playing .track-play .i-play { display: none; }
 .track.playing .track-play .i-pause { display: inline; }
 .track-title { grid-area: title; font-size: 15px; font-weight: 700; color: var(--g900); }
@@ -225,5 +233,5 @@ footer a:hover { color: var(--g900); }
 .track-yt svg { width: 24px; height: 24px; }
 .track-player { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
 @media (max-width: 560px) {
-  .track { grid-template-columns: 40px 1fr 28px; grid-template-areas: "play title yt" "play tl tl"; row-gap: 2px; }
+  .track { grid-template-columns: 48px 1fr 28px; grid-template-areas: "play title yt" "play tl tl"; row-gap: 2px; }
 }

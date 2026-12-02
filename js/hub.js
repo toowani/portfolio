@@ -150,7 +150,7 @@
         host: 'https://www.youtube-nocookie.com', videoId: box.dataset.yt, width: 1, height: 1,
         playerVars: { playsinline: 1, controls: 0, disablekb: 1 },
         events: {
-          onReady: () => { ready = true; sync(); if (want) player.playVideo(); },
+          onReady: () => { ready = true; player.unMute(); player.setVolume(100); sync(); if (want) player.playVideo(); },
           onStateChange: (e) => {
             const on = e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING;
             box.classList.toggle('playing', on);
