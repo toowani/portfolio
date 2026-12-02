@@ -237,9 +237,10 @@ footer a:hover { color: var(--g900); }
 
 /* ---------- 이스터에그: 제목 두 번 클릭 → 주변은 가장자리로, 가운데 가사 타이포그래피 (hub.js stage) ---------- */
 .track-title { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+html { scrollbar-gutter: stable; } /* 이스터에그가 overflow:hidden으로 스크롤바를 숨겼다 되살릴 때 페이지가 옆으로 튀지 않게 자리를 늘 비워 둠 */
 html.staging, html.staging body { overflow: hidden; } /* 요소 위치를 화면 기준으로 고정 */
 html.staging .stage-piece { transition: none !important; will-change: transform, opacity; }
-html.staging .track { z-index: 40; background: #fff; box-shadow: 0 12px 40px rgba(0, 29, 58, .18); }
+html.staging .track { z-index: 40; background: #fff; }
 .stage {
   position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; perspective: 900px;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .92), rgba(255, 255, 255, .55) 70%, transparent);

@@ -165,20 +165,22 @@ function stage(box, nowMs, play) {
   if (!title) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const CROC = 'img:assets/favicon.svg', COVER = 'img:assets/cover-pseudonecrosis.jpg';
-  // [묶음 시작, [[줄 시작, 글, 클래스]...], [이모지/이미지...]]
-  const G = [
-    [0, [[0, 'back to basic'], [0.8, 'do my race']], ['🔙', '🏁']],
-    [1.2, [[1.2, '여긴 아냐 어드벤쳐'], [2.6, '되겠지 미로']], ['🗺️', '🌀']],
-    [3.7, [[3.7, '챙겨봐 두 눈'], [4.6, '2 packs on my back'], [5.5, 'you kick off']], ['👀', '🎒', '⚽']],
-    [6.9, [[6.9, '난 느꼈어 내리막길'], [8.1, '여긴 가속이 붙거든']], ['🎢', '🚀']],
-    [9.1, [[9.1, 'P4L'], [10.2, '아님 못해요 brother']], [CROC, '🤝', CROC]],
-    [11.1, [[11.1, 'vision은 canon'], [11.9, '동급 혹은 그 이상이'], [13.3, '되지 난 다 걸어']], ['📸', '⚖️', '🎲']],
-    [14.5, [[14.5, 'do my things'], [15.1, '그리지 꿈을 선명하게']], ['🛠️', '🌈']],
-    [16.6, [[16.6, '왜 상대하려 해'], [17.5, '넌 내 상대가 안 되는데']], ['🥊', '🙅']],
-    [19.1, [[19.1, '꿈만 좇는 개가 됐네'], [20.7, '미친 개처럼 짖어볼게']], ['🐕', '🐺', '💭']],
-    [22.8, [[22.8, 'RIP your thing'], [23.7, '난 챙겨볼게 내 인생']], ['🪦', '🔥']],
-    [26.4, [[26.4, 'PSEUDONECROSIS'], [27.2, 'SEMIDIGITAL (feat. wani)', 'credit'], [27.8, 'prod. semidigital', 'credit']], [COVER, '🎧', CROC]],
+  // [[단어별 발음 시각(초)…] 또는 줄 시작, 글, 클래스]. 시각은 보컬 트랙(whisper 단어 시각 + 소리 시작점)에서 잰 값
+  const L = [
+    [[[0.00, 0.34, 0.51], 'back to basic'], [[0.85, 1.02, 1.19], 'do my race'], [[1.42, 1.88, 2.22], '여긴 아냐 어드벤쳐'], [[2.57, 2.86], '되겠지 미로']], ['🔙', '🏁', '🗺️', '🌀'],
+    [[[3.68, 4.21, 4.40], '챙겨봐 두 눈'], [[4.58, 4.78, 4.94, 5.12, 5.25], '2 packs on my back'], [[5.39, 5.50, 5.76], 'you kick off']], ['👀', '🎒', '⚽'],
+    [[[6.90, 7.13, 7.51], '난 느꼈어 내리막길'], [[8.12, 8.42, 8.72], '여긴 가속이 붙거든']], ['🎢', '🚀'],
+    [[[9.06], 'P4L'], [[10.16, 10.48, 10.79], '아님 못해요 brother']], [CROC, '🤝', CROC],
+    [[[11.12, 11.60], 'vision은 canon'], [[11.94, 12.32, 12.64, 12.82], '동급 혹은 그 이상이'], [[13.28, 13.60, 13.78, 13.96], '되지 난 다 걸어']], ['📸', '⚖️', '🎲'],
+    [[[14.50, 14.66, 14.83], 'do my things'], [[15.14, 15.64, 15.95], '그리지 꿈을 선명하게']], ['🛠️', '🌈'],
+    [[[16.61, 16.82, 17.27], '왜 상대하려 해'], [[17.52, 17.75, 17.85, 18.36, 18.53], '넌 내 상대가 안 되는데']], ['🥊', '🙅'],
+    [[[19.12, 19.43, 19.73, 20.28], '꿈만 좇는 개가 됐네'], [[20.72, 21.18, 21.88], '미친 개처럼 짖어볼게']], ['🐕', '🐺', '💭'],
+    [[[22.84, 23.07, 23.37], 'RIP your thing'], [[23.72, 23.92, 24.40, 24.59], '난 챙겨볼게 내 인생']], ['🪦', '🔥'],
+    [[[26.4], 'PSEUDONECROSIS'], [[27.2, 27.35, 27.5], 'SEMIDIGITAL (feat. wani)', 'credit'], [[27.8, 27.95], 'prod. semidigital', 'credit']], [COVER, '🎧', CROC],
   ];
+  const LEAD = 0.2; // 글자가 발음 직전에 자리 잡도록 앞당기는 시간
+  const G = [];
+  for (let k = 0; k < L.length; k += 2) G.push([Math.max(0, L[k][0][0][0] - LEAD), L[k], L[k + 1]]);
   const SEL = '.photo-box, .term, .hero h1, .lede, .mail, .socials .btn, .fact, .sec-head, .tl-head, .tl-year, .project-grid > *';
   const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
   const ease = (dt, r) => 1 - Math.exp(-dt * r);
@@ -191,16 +193,17 @@ function stage(box, nowMs, play) {
     const [, lines, emos] = G[gi], el = document.createElement('div');
     el.className = `stage-group v${gi % 4}`;
     const chars = [], sprites = [];
-    lines.forEach(([t0, text, cls], li) => {
-      const t1 = lines[li + 1]?.[0] ?? t0 + 1, line = document.createElement('div');
+    lines.forEach(([times, text, cls]) => {
+      const line = document.createElement('div');
       line.className = 'stage-line' + (cls ? ' ' + cls : '');
       const words = text.split(' ');
+      console.assert(times.length === words.length || times.length === 1, 'lyric timing', text);
       words.forEach((w, wi) => {
         const ws = document.createElement('span'); ws.className = 'stage-word';
-        const at = t0 + (Math.min(t1 - t0, 1.2) * 0.7 * wi) / words.length;
+        const at = (times[wi] ?? times[times.length - 1] + 0.15 * (wi - times.length + 1)) - LEAD;
         [...w].forEach((ch, ci) => {
           const c = document.createElement('span'); c.className = 'stage-ch'; c.textContent = ch; ws.append(c);
-          chars.push({ el: c, at: at + ci * 0.015, dx: rnd(-1, 1) * 240, dy: rnd(-1, 1) * 180, dz: rnd(300, 800), r: rnd(-100, 100), ox: rnd(-1, 1), oy: rnd(-1, 1), ph: rnd(0, TAU) });
+          chars.push({ el: c, at: at + ci * 0.01, dx: rnd(-1, 1) * 240, dy: rnd(-1, 1) * 180, dz: rnd(300, 800), r: rnd(-100, 100), ox: rnd(-1, 1), oy: rnd(-1, 1), ph: rnd(0, TAU) });
         });
         line.append(ws, ' ');
       });
@@ -240,9 +243,10 @@ function stage(box, nowMs, play) {
       }
       const st = p.st, a = ease(dt, on ? 3 : 4);
       st.x += (tx - st.x) * a; st.y += (ty - st.y) * a; st.r += (rz - st.r) * a; st.s += (sc - st.s) * a; st.o += (op - st.o) * a;
-      moving = Math.max(moving, Math.abs(st.x), Math.abs(st.y), Math.abs(st.s - 1) * 100);
+      moving = Math.max(moving, Math.abs(st.x), Math.abs(st.y), Math.abs(st.s - 1) * 400, Math.abs(st.r) * 10, Math.abs(1 - st.o) * 100);
       p.el.style.transform = `translate(${st.x.toFixed(1)}px,${st.y.toFixed(1)}px) rotate(${st.r.toFixed(2)}deg) scale(${st.s.toFixed(3)})`;
       if (!p.track) p.el.style.opacity = st.o.toFixed(3);
+      else p.el.style.boxShadow = `0 12px 40px rgba(0,29,58,${(0.18 * eS).toFixed(3)})`;
     }
     // 2) 가사 묶음
     view.style.opacity = eS.toFixed(3);
@@ -260,7 +264,7 @@ function stage(box, nowMs, play) {
     for (const g of groups) {
       const q = g.out < 0 ? 0 : clamp((T - g.out) / 0.8);
       g.chars.forEach((c, n) => {
-        const p = still ? 1 : clamp((t - c.at) / 0.35), e = back(p);
+        const p = still ? 1 : clamp((t - c.at) / 0.25), e = back(p);
         const jx = Math.sin(T * 40 + c.ph) * hS * 2.5, bounce = -Math.abs(Math.sin(n * 0.9 + T * 2)) * kS * 18;
         const x = c.dx * (1 - e) + c.ox * q * 420 + jx, y = c.dy * (1 - e) + c.oy * q * 300 + bounce + q * q * 200;
         const z = c.dz * (1 - e) - q * 400, r = c.r * (1 - e) + c.ox * q * 180;
@@ -284,7 +288,7 @@ function stage(box, nowMs, play) {
         s.el.style.opacity = (Math.min(1, p * 2) * (1 - q)).toFixed(3);
       }
     }
-    if (!on && moving < 0.5 && eS < 0.01) return stop();
+    if (!on && moving < 0.1 && eS < 0.003) return stop();
     raf = requestAnimationFrame(frame);
   };
   const start = () => {
@@ -303,7 +307,7 @@ function stage(box, nowMs, play) {
   };
   const stop = () => {
     cancelAnimationFrame(raf);
-    for (const p of pieces) { p.el.style.transform = ''; p.el.style.opacity = ''; p.el.classList.remove('stage-piece'); }
+    for (const p of pieces) { p.el.style.transform = ''; p.el.style.opacity = ''; p.el.style.boxShadow = ''; p.el.classList.remove('stage-piece'); }
     pieces = []; groups = []; view?.remove(); hint?.remove();
     document.documentElement.classList.remove('staging');
   };
