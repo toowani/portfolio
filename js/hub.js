@@ -149,7 +149,7 @@
       const E = SC.Widget.Events;
       w = SC.Widget(f);
       w.bind(E.READY, () => {
-        ready = true; w.setVolume(100);
+        ready = true; w.setVolume(Number(vol.value));
         w.getDuration((ms) => { d = ms; dur.textContent = fmt(ms); });
         if (want) w.play();
       });
@@ -168,6 +168,8 @@
     if (!ready) { want = true; return; }
     playing ? w.pause() : w.play();
   });
+  const vol = box.querySelector('.track-volbar');
+  vol.addEventListener('input', () => { if (ready) w.setVolume(Number(vol.value)); });
   bar.addEventListener('input', () => { seeking = true; if (d) cur.textContent = fmt((bar.value / 1000) * d); });
   bar.addEventListener('change', () => { seeking = false; if (ready && d) w.seekTo((bar.value / 1000) * d); });
 })();
