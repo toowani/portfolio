@@ -276,7 +276,7 @@ function stage(box, nowMs, play) {
     view.prepend(el); el.addEventListener('animationend', () => el.remove());
   };
   let env = null, on = false, raf = 0, last = 0, pieces = [], view, groups = [], cur = -1, hint, eS = 0, bS = 0, hS = 0, kick = 0, kS = 0, lastI = -1;
-  let bg, bgOn = 0, pb = 0, hitB = 0, bH = 0;
+  let bg, bgOn = 0, pb = 0, hitB = 0, bH = 0, dropHit = false;
   const wave = () => { // 저음 타격: 가운데서 퍼지는 충격파
     if (bg.childElementCount > 5) return;
     const w = document.createElement('i'); bg.append(w); w.addEventListener('animationend', () => w.remove());
@@ -328,6 +328,9 @@ function stage(box, nowMs, play) {
       const drop = on && t >= BREAK - 0.05 && t < BREAK_END;
       bgOn += ((drop ? 1 : 0) - bgOn) * ease(dt, drop ? 10 : 2);
       const rb = level(env.bass, f);
+      // 드랍 직전 0.5초는 서브 베이스만 길게 깔려 기준선이 높음 → 첫 타격(0:50.9)이 '튐'으로 안 잡혀서 드랍 순간에 직접 터뜨림
+      if (drop && !dropHit) { dropHit = true; hitB = T; bH = 1; wave(); pb = 0; }
+      if (t < BREAK - 0.05) dropHit = false;
       if (drop && rb > 0.55 && rb - pb > 0.1 && T - hitB > 0.18) { hitB = T; bH = 1; wave(); }
       pb += (rb - pb) * ease(dt, 6); // 느리게 따라가는 기준선보다 확 튀면 타격 bH *= Math.exp(-dt * 7);
       const st = bg.style;
