@@ -170,142 +170,48 @@
     playing ? w.pause() : w.play();
   });
   const nowMs = () => (playing ? pos + performance.now() - posAt : pos);
-  const play = () => { if (!ready) want = true; else if (!playing) w.play(); };
-  egg(box, nowMs, play);
+  lyrics(nowMs, () => playing);
   const vol = box.querySelector('.track-volbar');
   vol.addEventListener('input', () => { if (ready) w.setVolume(Number(vol.value)); });
   bar.addEventListener('input', () => { seeking = true; if (d) cur.textContent = fmt((bar.value / 1000) * d); });
   bar.addEventListener('change', () => { seeking = false; if (ready && d) w.seekTo((bar.value / 1000) * d); });
 })();
 
-// 이스터에그: 대표곡 제목을 두 번 누르면 페이지가 재생 막대를 중심으로 해체된다.
-//  1단계 조각(카드·버튼·제목)은 막대 둘레를 나선·고리·은하·구 대형으로 돌고,
-//  2단계 부품(카드 속 로고·날짜·설명)은 킥마다 카드에서 떨어져 나왔다 붙고,
-//  3단계 글자는 한 글자씩 흩어져 저음에 떨린다.
-// 곡 소리 크기 데이터(assets/pseudo-env.json)는 음원에서 0.05초 단위로 미리 뽑아 둔 것 — 위젯 오디오는 교차 출처라 직접 분석 불가.
-// 부드러움: 모든 신호·위치는 목표값을 지수 감쇠로 따라가고, 떨림만 의도적으로 빠른 사인파를 쓴다.
-function egg(box, nowMs, play) {
-  const title = box.querySelector('.track-title');
-  if (!title || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const SEL = '.nav .wrap > *, .photo-box, .term, .hero h1, .lede, .mail, .socials .btn, .fact, .sec-head, .tl-mark, .ev, .card, footer .wrap > *';
-  const PARTS = '.ev > .org, .ev time, .ev p, .ev .acts, .fact span, .card .repo-owner, .card p, .card .more';
-  const TEXT = '.hero h1, .lede, .socials .btn, .fact strong, .ev h3, .card h3, .sec-head h2';
-  const SHAPE_SEC = 9.6, TAU = Math.PI * 2, MAX_CH = 700;
-  let env, on = false, raf = 0, last = 0, pieces = [], parts = [], chars = [], saved = [], hint;
-  let ang = 0, bS = 0, hS = 0, kick = 0, kS = 0, eS = 0, lastI = -1;
-  const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
-  const rnd = (a, b) => a + Math.random() * (b - a);
-  const level = (arr, f) => { const i = Math.floor(f), t = f - i; return ((arr[i] ?? 0) * (1 - t) + (arr[i + 1] ?? 0) * t) / 99; };
-  // 모양: 재생 막대 중심 기준. u = 조각 순번(0~1), a = 회전각, R = 반지름, L = 막대 길이 → [x, y, z]
-  const SHAPES = [
-    (u, a, R, L) => { const t = u * 4 * TAU + a * 1.4; return [(u - 0.5) * L * 1.5, R * 0.75 * Math.cos(t), R * 0.75 * Math.sin(t)]; }, // 막대를 감는 나선
-    (u, a, R) => { const t = u * TAU + a; return [R * 1.25 * Math.cos(t), R * 0.18 * Math.sin(t * 2 + a), R * 1.25 * Math.sin(t)]; }, // 토성 고리
-    (u, a, R) => { const r = R * (0.3 + 0.9 * u), t = u * 3 * TAU + a; return [r * Math.cos(t) * 1.2, r * Math.sin(t) * 0.7, (0.5 - u) * 200]; }, // 은하 소용돌이
-    (u, a, R, L, n) => { const y = 1 - 2 * u, r = Math.sqrt(1 - y * y), t = u * 2.4 * n + a; return [R * r * Math.cos(t) * 1.3, R * 0.9 * y, R * r * Math.sin(t)]; }, // 구
-  ];
-  const splitText = (root) => {
-    saved.push([root, root.innerHTML]);
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
-    while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) nodes.push(walker.currentNode);
-    for (const node of nodes) {
-      const frag = document.createDocumentFragment();
-      for (const part of node.nodeValue.split(/(\s+)/)) {
-        if (!part) continue;
-        if (/^\s+$/.test(part) || chars.length > MAX_CH) { frag.append(part); continue; }
-        const w = document.createElement('span'); w.className = 'egg-w';
-        for (const ch of part) {
-          const c = document.createElement('span'); c.className = 'egg-ch'; c.textContent = ch; w.append(c);
-          chars.push({ el: c, dx: rnd(-1, 1), dy: rnd(-1, 1), dz: rnd(-1, 1), r: rnd(-1, 1), ph: rnd(0, TAU) });
-        }
-        frag.append(w);
-      }
-      node.replaceWith(frag);
-    }
+// 재생 중 배경에 크게 뜨는 가사. 시각(초)은 보컬 스템을 whisper로 받아쓴 단어 타이밍에서 줄 시작만 골라 맞춤.
+// 저음 데이터(assets/pseudo-env.json, 음원에서 0.05초 단위 추출)로 글자가 살짝 숨 쉬듯 커짐.
+function lyrics(nowMs, isPlaying) {
+  const L = [[0, 'back to basic'], [0.8, 'do my race'], [1.2, '여긴 아냐 어드벤쳐'], [2.6, '되겠지 미로'], [3.7, '챙겨봐 두 눈'],
+    [4.6, '2 packs on my back'], [5.5, 'you kick off'], [6.9, '난 느꼈어 내리막길'], [8.1, '여긴 가속이 붙거든'], [9.1, 'P4L'],
+    [10.2, '아님 못해요 brother'], [11.1, 'vision은 canon'], [11.9, '동급 혹은 그 이상이'], [13.3, '되지 난 다 걸어'], [14.5, 'do my things'],
+    [15.1, '그리지 꿈을 선명하게'], [16.6, '왜 상대하려 해'], [17.5, '넌 내 상대가 안 되는데'], [19.1, '꿈만 좇는 개가 됐네'],
+    [20.7, '미친 개처럼 짖어볼게'], [22.8, 'RIP your thing'], [23.7, '난 챙겨볼게 내 인생'], [25.6, '']];
+  const el = document.createElement('div');
+  el.className = 'lyric'; el.setAttribute('aria-hidden', 'true');
+  document.body.prepend(el);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let env, cur = -1, bS = 0, last = 0;
+  fetch('assets/pseudo-env.json').then((r) => r.json()).then((d) => { env = d; }).catch(() => {});
+  const show = (text) => {
+    const old = el.querySelector('.lyric-line:not(.out)');
+    if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 700); }
+    if (!text) return;
+    const line = document.createElement('span');
+    line.className = 'lyric-line'; line.textContent = text;
+    el.append(line);
+    requestAnimationFrame(() => requestAnimationFrame(() => line.classList.add('in')));
   };
-  const frame = (now) => {
+  const tick = (now) => {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
-    const f = nowMs() / 50, t = nowMs() / 1000, T = now / 1000;
-    bS += (level(env.bass, f) - bS) * ease(dt, 6);
-    hS += (level(env.high, f) - hS) * ease(dt, 6);
-    const i = Math.floor(f);
-    if (i !== lastI) { if (env.kickSet.has(i)) kick = 1; lastI = i; }
-    kick *= Math.exp(-dt * 5);
-    kS += (kick - kS) * ease(dt, 18);
-    eS += ((on ? 1 : 0) - eS) * ease(dt, on ? 1.6 : 3);
-    ang += dt * (0.2 + 0.5 * bS + 0.3 * hS);
-    const bar = box.getBoundingClientRect(), CX = bar.left + bar.width / 2, CY = bar.top + bar.height / 2;
-    const R = Math.min(innerWidth, innerHeight) * 0.34 * (1 + 0.2 * bS + 0.15 * kS), L = Math.min(bar.width, innerWidth * 0.8);
-    const k = Math.floor(t / SHAPE_SEC) % SHAPES.length, n = pieces.length;
-    const tilt = 0.35 + 0.15 * Math.sin(T * 0.35), yaw = 0.35 * Math.sin(T * 0.22);
-    const cX = Math.cos(tilt), sX = Math.sin(tilt), cY = Math.cos(yaw), sY = Math.sin(yaw);
-    const shake = 2 + 9 * bS + 10 * kS; // 저음·킥에 맞춘 떨림 크기(px)
-    const a = ease(dt, on ? 2.2 : 3.2);
-    let moving = eS * 100;
-    pieces.forEach((p, idx) => {
-      let tx = 0, ty = 0, tz = 0, rx = 0, ry = 0, rz = 0, sc = 1;
-      if (on) {
-        const [x, y, z] = SHAPES[k](idx / n, ang, R, L, n);
-        const y1 = y * cX - z * sX, z1 = y * sX + z * cX, x2 = x * cY + z1 * sY, z2 = -x * sY + z1 * cY;
-        tx = CX + x2 - p.cx; ty = CY + y1 - p.cy; tz = z2 * 1.3;
-        rx = tilt * 25 + Math.sin(ang * 2 + idx) * 8; ry = Math.max(-30, Math.min(30, Math.sin(ang + idx) * 22 + yaw * 20)); rz = Math.sin(ang + idx * 0.7) * 12 * (0.5 + kS);
-        sc = p.fit * (1 + 0.1 * kS);
-      }
-      const st = p.st;
-      st.x += (tx - st.x) * a; st.y += (ty - st.y) * a; st.z += (tz - st.z) * a; st.s += (sc - st.s) * a;
-      st.rx += (rx - st.rx) * a; st.ry += (ry - st.ry) * a; st.rz += (rz - st.rz) * a;
-      moving = Math.max(moving, Math.abs(st.x), Math.abs(st.y), Math.abs(st.z), Math.abs(st.s - 1) * 100);
-      const jx = Math.sin(T * 47 + p.ph) * shake * eS, jy = Math.cos(T * 53 + p.ph) * shake * eS;
-      p.el.style.transform = `perspective(800px) translate3d(${(st.x + jx).toFixed(1)}px,${(st.y + jy).toFixed(1)}px,${st.z.toFixed(1)}px) rotateX(${st.rx.toFixed(1)}deg) rotateY(${st.ry.toFixed(1)}deg) rotateZ(${st.rz.toFixed(1)}deg) scale(${st.s.toFixed(3)})`;
-    });
-    // 부품: 킥마다 카드에서 바깥으로 떨어져 나와 앞뒤로 벌어졌다가 붙음
-    const spread = eS * (14 + 70 * kS + 25 * bS);
-    for (const q of parts) {
-      q.el.style.transform = `translate3d(${(q.dx * spread).toFixed(1)}px,${(q.dy * spread).toFixed(1)}px,${(q.dz * spread * 2).toFixed(1)}px) rotate(${(q.r * spread * 0.4).toFixed(1)}deg)`;
+    const t = nowMs() / 1000, on = isPlaying();
+    let i = -1;
+    if (on) for (let j = 0; j < L.length; j++) if (L[j][0] <= t) i = j;
+    if (i !== cur) { cur = i; show(i >= 0 ? L[i][1] : ''); }
+    if (env && !still) {
+      const b = (env.bass[Math.floor(t * 20)] ?? 0) / 99;
+      bS += ((on ? b : 0) - bS) * (1 - Math.exp(-dt * 8));
+      el.style.setProperty('--pulse', (1 + 0.06 * bS).toFixed(3));
     }
-    // 글자: 한 글자씩 흩어져 떠다니고, 고음에 더 넓게, 저음에 떨림
-    const cs = eS * (6 + 40 * kS + 30 * hS), cj = eS * (1 + 4 * bS);
-    for (const c of chars) {
-      const x = c.dx * cs + Math.sin(T * 2 + c.ph) * 5 * eS + Math.sin(T * 61 + c.ph) * cj;
-      const y = c.dy * cs + Math.cos(T * 1.7 + c.ph) * 5 * eS + Math.cos(T * 59 + c.ph) * cj;
-      c.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${(c.dz * cs * 3).toFixed(1)}px) rotate(${(c.r * (cs * 2 + Math.sin(T + c.ph) * 15 * eS)).toFixed(1)}deg)`;
-    }
-    if (!on && moving < 0.5) return stop();
-    raf = requestAnimationFrame(frame);
+    requestAnimationFrame(tick);
   };
-  const start = () => {
-    for (const el of document.querySelectorAll(TEXT)) splitText(el);
-    parts = [...document.querySelectorAll(PARTS)].map((el) => {
-      el.classList.add('egg-part');
-      return { el, dx: rnd(-1, 1), dy: rnd(-1, 1), dz: rnd(-1, 1), r: rnd(-1, 1) };
-    });
-    pieces = [...document.querySelectorAll(SEL)].map((el) => {
-      const r = el.getBoundingClientRect();
-      el.classList.add('egg-piece');
-      return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, ph: rnd(0, TAU), fit: Math.min(1, 170 / Math.max(r.width, r.height * 1.6, 1)), st: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1 } };
-    });
-    document.documentElement.classList.add('egg');
-    hint = Object.assign(document.createElement('button'), { type: 'button', className: 'egg-hint', textContent: '🐊 되돌리기 (Esc)' });
-    hint.addEventListener('click', toggle);
-    document.body.appendChild(hint);
-    last = 0; raf = requestAnimationFrame(frame);
-  };
-  const stop = () => {
-    cancelAnimationFrame(raf);
-    for (const p of pieces) { p.el.style.transform = ''; p.el.classList.remove('egg-piece'); }
-    for (const q of parts) { q.el.style.transform = ''; q.el.classList.remove('egg-part'); }
-    for (const [el, html] of saved) el.innerHTML = html; // 글자 쪼갠 것을 원래 HTML로 되돌림
-    pieces = []; parts = []; chars = []; saved = []; hint?.remove();
-    document.documentElement.classList.remove('egg');
-  };
-  const toggle = async () => {
-    if (!env) {
-      env = await fetch('assets/pseudo-env.json').then((r) => r.json());
-      env.kickSet = new Set(env.kick);
-    }
-    on = !on;
-    if (hint) hint.hidden = !on;
-    if (on) { play(); if (!pieces.length) start(); }
-  };
-  title.addEventListener('dblclick', (ev) => { ev.preventDefault(); getSelection()?.removeAllRanges(); toggle(); });
-  addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && on) toggle(); });
+  requestAnimationFrame(tick);
 }

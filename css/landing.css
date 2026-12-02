@@ -236,32 +236,15 @@ footer a:hover { color: var(--g900); }
   .track-vol { display: none; } /* 휴대폰은 기기 볼륨 버튼으로 (iOS는 웹 볼륨 조절을 무시) */
 }
 
-/* ---------- 이스터에그: 제목 두 번 클릭 → 조각들이 노래에 맞춰 3D로 흩어짐 (hub.js egg) ---------- */
-.track-title { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-html.egg, html.egg body { overflow: hidden; } /* 조각 위치를 화면 기준으로 고정하려고 스크롤 잠금 */
-html.egg .egg-piece { transition: none !important; will-change: transform; }
-html.egg .egg-piece { transform-style: preserve-3d; }
-html.egg .egg-part { transition: none !important; }
-html.egg .ev time.egg-part { display: inline-block; } /* 인라인 요소는 transform이 안 먹음 */
-.egg-w { display: inline-block; white-space: nowrap; }
-.egg-ch { display: inline-block; white-space: pre; }
-html.egg .nav { backdrop-filter: none; }
-html.egg .track { position: relative; z-index: 20; box-shadow: 0 12px 40px rgba(0, 29, 58, .18); background: #fff; }
-.egg-hint {
-  position: fixed; left: 50%; bottom: 24px; z-index: 30; transform: translateX(-50%);
-  padding: 10px 16px; border: 0; border-radius: 999px; cursor: pointer;
-  background: var(--g900); color: #fff; font: inherit; font-size: 14px; font-weight: 700;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+/* ---------- 재생 중 배경 가사 (hub.js lyrics) ---------- */
+.lyric { position: fixed; inset: 0; z-index: -1; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
+.lyric-line {
+  grid-area: 1 / 1; max-width: 92vw; text-align: center; line-height: 1.05;
+  font-size: clamp(56px, 11vw, 168px); font-weight: 900; letter-spacing: -.04em; word-break: keep-all;
+  color: rgba(49, 130, 246, .09);
+  opacity: 0; filter: blur(12px); transform: translateY(40px) scale(calc(.92 * var(--pulse, 1)));
+  transition: opacity .5s, filter .5s, transform .6s cubic-bezier(.2, .8, .2, 1);
 }
-
-/* ---------- 곡 제목 뜻 풀이 (wani-note와 같은 모양, 위쪽에 뜸) ---------- */
-.word { position: relative; cursor: help; text-decoration: underline dotted var(--g200); text-underline-offset: 4px; }
-.word-note {
-  position: absolute; left: 0; bottom: calc(100% + 10px); z-index: 25; width: max-content; max-width: min(320px, 80vw);
-  padding: 12px 14px; border-radius: 14px; background: #fff; color: var(--g700); border: 1px solid var(--g200);
-  font-size: 13px; font-weight: 500; line-height: 1.7; white-space: normal; text-wrap: pretty;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, .12); opacity: 0; visibility: hidden; transform: translateY(4px);
-  transition: opacity .15s, transform .15s, visibility .15s;
-}
-.word-note b { font-size: 15px; color: var(--g900); }
-.word:hover .word-note, .word:focus .word-note { opacity: 1; visibility: visible; transform: none; }
+.lyric-line.in { opacity: 1; filter: none; transform: scale(var(--pulse, 1)); }
+.lyric-line.out { opacity: 0; filter: blur(10px); transform: translateY(-40px) scale(1.04); }
+@media (prefers-reduced-motion: reduce) { .lyric-line { transition: opacity .3s; filter: none; transform: none; } }
