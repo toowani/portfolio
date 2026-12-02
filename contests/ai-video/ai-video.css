@@ -293,3 +293,4 @@ a.ref { color: var(--acc-glow); text-decoration: underline; text-underline-offse
 .cal-chip.k-other { border-color: var(--fg-faint); background: #f2f4f6; }
 .cal-dots i.k-other { background: var(--fg-faint); }
 .tl-kind.k-other { border-color: var(--line); }
+html[data-theme="dark"] .cal-chip.k-other { background: #26262e; }

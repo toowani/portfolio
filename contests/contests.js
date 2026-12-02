@@ -13,14 +13,14 @@
   var body = document.body;
 
   /* ---------- 테마 (hub와 같은 키 공유) ---------- */
-  var theme = "light"; // 2026-12 toss 톤 통일: 라이트 고정
+  var theme = window.toowaniTheme ? toowaniTheme.get() : "light";
   if (theme === "light") body.dataset.theme = "light";
   var themeBtn = $("#btn-theme");
-  function syncThemeBtn() { themeBtn.textContent = theme === "light" ? "◐ Dark" : "◐ Light"; }
+  function syncThemeBtn() { if (window.toowaniTheme) toowaniTheme.paint(theme); }
   syncThemeBtn();
   themeBtn.addEventListener("click", function () {
     theme = theme === "dark" ? "light" : "dark";
-    localStorage.setItem("wani-hub-theme", theme);
+    if (window.toowaniTheme) toowaniTheme.set(theme);
     if (theme === "light") body.dataset.theme = "light"; else delete body.dataset.theme;
     syncThemeBtn();
   });

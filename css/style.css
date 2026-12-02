@@ -405,5 +405,20 @@ body::before { display: none; }
 .pill-btn, .back-link { background: #f2f4f6; border-color: transparent; color: var(--fg-dim); font-weight: 700; }
 .pill-btn:hover, .back-link:hover { background: #e5e8eb; color: var(--fg); box-shadow: none; transform: none; }
 .add-btn { background: var(--acc); }
-#btn-theme { display: none; }
 .site-footer { text-transform: none; letter-spacing: 0; }
+
+/* ---------- 다크(선택): js/theme.js가 html[data-theme="dark"]를 붙임. body엔 light 표시가 없어야 함 ---------- */
+html[data-theme="dark"] { color-scheme: dark; background: #17171c; }
+html[data-theme="dark"] body {
+  --bg-top: #17171c; --bg-bottom: #17171c; --bg: #17171c;
+  --panel: #202027; --panel-alt: #202027;
+  --fg: #ececf0; --fg-dim: #b0b0b8; --fg-faint: #7e7e87;
+  --line: #2e2e37; --line-strong: #4c96ff;
+  --acc: #4c96ff; --acc-glow: #4c96ff; --acc-dark: #3182f6; --acc-soft: rgba(76, 150, 255, 0.16); --on-acc: #ffffff; --acc-rgb: 76, 150, 255;
+  --c1: #d4d4d8; --c2: #9e9ea6; --chip: #26262e; --hairline: #2e2e37; --stroke-strong: #3a3a44;
+  --glass-bg: rgba(23, 23, 28, 0.85);
+  --shadow-sm: none; --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3); --glow-sm: 0 0 0 1px #2e2e37; --glow-md: 0 0 0 1px #2e2e37;
+}
+html[data-theme="dark"] .site-header { background: rgba(23, 23, 28, 0.85); border-bottom-color: #26262e; }
+html[data-theme="dark"] .pill-btn, html[data-theme="dark"] .back-link { background: #26262e; }
+html[data-theme="dark"] .pill-btn:hover, html[data-theme="dark"] .back-link:hover { background: #2e2e37; }

@@ -88,13 +88,13 @@
   // 레이더와 같은 테마 키를 쓴다
   function initTheme() {
     var body = document.body, btn = $("#btn-theme");
-    var theme = "light"; // 2026-12 toss 톤 통일: 라이트 고정
+    var theme = window.toowaniTheme ? toowaniTheme.get() : "light";
     if (theme === "light") body.dataset.theme = "light";
-    function sync() { btn.textContent = theme === "light" ? "◐ Dark" : "◐ Light"; }
+    function sync() { if (window.toowaniTheme) toowaniTheme.paint(theme); }
     sync();
     btn.addEventListener("click", function () {
       theme = theme === "dark" ? "light" : "dark";
-      lsSet("wani-hub-theme", theme);
+      if (window.toowaniTheme) toowaniTheme.set(theme);
       if (theme === "light") body.dataset.theme = "light"; else delete body.dataset.theme;
       sync();
     });

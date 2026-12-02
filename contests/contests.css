@@ -214,3 +214,8 @@ body[data-theme="light"] { --field-bg: #f2f4f6; --info: #3182f6; --danger: #f044
 .item { background: #fff; }
 .chip.on { box-shadow: none; }
 .chip[data-cat="ai"].on, .chip[data-cat="startup"].on, .chip[data-cat="video"].on { background: var(--acc); color: #fff; }
+
+/* 다크(선택) */
+html[data-theme="dark"] body { --field-bg: #26262e; --info: #4c96ff; --danger: #ff5c67; --warn: #ffc04d; --purple: #b197fc; }
+html[data-theme="dark"] .stat { background: #202027; }
+html[data-theme="dark"] .item { background: #202027; }
