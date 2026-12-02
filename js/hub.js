@@ -155,7 +155,7 @@
   stage(box, () => au.currentTime * 1000, play);
 })();
 
-// 이스터에그: 대표곡 제목을 두 번 누르면 주변 요소가 화면 가장자리로 밀려나고, 가운데에 가사 타이포그래피가 뜬다.
+// 이스터에그: 대표곡 제목을 누르면 주변 요소가 화면 가장자리로 밀려나고, 가운데에 가사 타이포그래피가 뜬다.
 //  - 가사: archive의 rtf. 줄 시작 시각은 보컬 스템을 whisper로 받아쓴 단어 타이밍.
 //    한 줄이 평균 1초라 읽기 어려워서, 뜻이 이어지는 줄을 2~3줄씩 묶어 한 화면에 2~4초 머물게 함.
 //  - 글자는 줄 시작에 맞춰 3D로 날아와 박히고, 묶음이 바뀌면 흩어지며 사라진다. 이모지·악어·앨범 커버가 둘레를 떠다닌다.
@@ -317,6 +317,7 @@ function stage(box, nowMs, play) {
     if (on) { play(); if (!pieces.length) start(); }
     else for (const g of groups) if (g.out < 0) g.out = performance.now() / 1000;
   };
-  title.addEventListener('dblclick', (ev) => { ev.preventDefault(); getSelection()?.removeAllRanges(); toggle(); });
+  title.addEventListener('click', (ev) => { ev.preventDefault(); toggle(); });
+  title.style.cursor = 'pointer';
   addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && on) toggle(); });
 }
