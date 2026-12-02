@@ -219,7 +219,7 @@ footer a:hover { color: var(--g900); }
 .track-disc { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; object-fit: cover; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
 .track-play svg { position: relative; width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); transition: opacity .2s; }
 .track.playing .track-play svg { opacity: 0; }
-.track.playing .track-play:hover svg, .track-play:focus-visible svg { opacity: 1; }
+.track.playing .track-play:hover svg, .track.playing.peek .track-play svg, .track-play:focus-visible svg { opacity: 1; }
 .track-play .i-pause, .track.playing .track-play .i-play { display: none; }
 .track.playing .track-play .i-pause { display: inline; }
 .track-title { grid-area: title; font-size: 15px; font-weight: 700; color: var(--g900); }
@@ -354,14 +354,8 @@ html[data-theme="dark"] .org { background: #fff; } /* 회사·학교 로고는 �
 .stage-pop i:nth-child(odd) { background: #3182f6; box-shadow: 0 0 8px #3182f6; }
 @keyframes pop-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
 @keyframes pop-spark { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
-/* 드랍 이후 배경: 회전하는 빛줄기 + 저음에 펌프하는 빛 + 충격파 (값은 hub.js가 소리에 맞춰 넣음) */
-.stage-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; opacity: 0; pointer-events: none; filter: hue-rotate(var(--hue, 0deg)); }
-.stage-bg::before {
-  content: ""; position: absolute; left: 50%; top: 50%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax;
-  background: repeating-conic-gradient(from var(--rot, 0deg), rgba(49, 130, 246, var(--ray, .08)) 0 5deg, transparent 5deg 15deg, rgba(177, 151, 252, var(--ray, .08)) 15deg 20deg, transparent 20deg 30deg);
-  -webkit-mask: radial-gradient(closest-side, transparent 12%, #000 40%, transparent 100%); mask: radial-gradient(closest-side, transparent 12%, #000 40%, transparent 100%);
-  transform: scale(var(--s, 1));
-}
+/* 드랍 이후 배경: 저음에 펌프하는 빛 + 충격파 (값은 hub.js가 소리에 맞춰 넣음) */
+.stage-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; opacity: 0; pointer-events: none; }
 .stage-bg::after {
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(circle at 50% 50%, rgba(49, 130, 246, var(--g, .1)), rgba(177, 151, 252, calc(var(--g, .1) * .5)) 35%, transparent 70%);

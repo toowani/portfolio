@@ -138,7 +138,9 @@
   const au = new Audio();
   au.preload = 'metadata'; au.src = box.dataset.src;
   let seeking = false;
-  const set = (on) => { box.classList.toggle('playing', on); btn.setAttribute('aria-label', on ? '대표곡 일시정지' : '대표곡 재생'); };
+  let peekT = 0;
+  const set = (on) => { box.classList.toggle('playing', on); if (on) { box.classList.add('peek'); clearTimeout(peekT); peekT = setTimeout(() => box.classList.remove('peek'), 3000); } // 재생 시작 후 3초간 일시정지 버튼을 커버 위에 보여 줌
+    btn.setAttribute('aria-label', on ? '대표곡 일시정지' : '대표곡 재생'); };
   au.addEventListener('loadedmetadata', () => { dur.textContent = fmt(au.duration); });
   au.addEventListener('play', () => set(true));
   au.addEventListener('pause', () => set(false));
@@ -178,7 +180,7 @@ function stage(box, nowMs, play) {
     [[[11.12, 11.60], 'vision은 canon'], [[11.94, 12.32, 12.64, 12.82], '동급 혹은 그 이상이'], [[13.28, 13.60, 13.78, 13.96], '되지 난 다 걸어']], ['📸', '⚖️', '🎲'],
     [[[14.42, 14.58, 14.75], 'do my things'], [[15.14, 15.64, 15.95], '그리지 꿈을 선명하게']], ['🛠️', '🌈'],
     [[[16.61, 16.82, 17.20], '왜 상대하려 해'], [[17.82, 18.02, 18.20, 18.34, 18.52], '넌 내 상대가 안 되는데']], ['🥊', '🙅'],
-    [[[19.64, 19.80, 19.96, 20.12], '꿈만 좇는 개가 됐네'], [[20.72, 21.18, 21.88], '미친 개처럼 짖어볼게']], ['🐕', '🐺', '💭'],
+    [[[19.64, 19.80, 19.96, 20.12], '꿈만 좇는 개가 됐네'], [[20.72, 21.06, 21.50], '미친 개처럼 짖어볼게']], ['🐕', '🐺', '💭'],
     [[[22.84, 23.07, 23.37], 'RIP your thing'], [[23.72, 23.92, 24.40, 24.59], '난 챙겨볼게 내 인생']], ['🪦', '🔥'],
     [[[26.4], 'PSEUDONECROSIS'], [[27.2, 27.35, 27.5], 'SEMIDIGITAL (feat. wani)', 'credit'], [[27.8, 27.95], 'prod. semidigital', 'credit']], [COVER, '🎧', CROC],
   ];
@@ -228,7 +230,7 @@ function stage(box, nowMs, play) {
     if (e.startsWith('img:')) { const im = new Image(); im.src = e.slice(4); im.alt = ''; el.append(im); el.classList.add('img'); } else el.textContent = e;
     view.append(el);
     const a = rnd(0, TAU), rx = rnd(0.26, 0.44), ry = rnd(0.22, 0.4);
-    return { el, born: performance.now() / 1000, a, rx, ry, ph: rnd(0, TAU), spin: rnd(-40, 40), x: Math.cos(a) * innerWidth * rx, y: Math.sin(a) * innerHeight * ry, vx: 0, vy: 0, rot: 0, w: 0, rad: 0, swim: e === CROC };
+    return { e, el, born: performance.now() / 1000, a, rx, ry, ph: rnd(0, TAU), spin: rnd(-40, 40), x: Math.cos(a) * innerWidth * rx, y: Math.sin(a) * innerHeight * ry, vx: 0, vy: 0, rot: 0, w: 0, rad: 0, swim: e === CROC };
   };
   let dly = 0, mouse = null, boomed = false;
   // 커서(터치) 위치, 화면 가운데 기준
@@ -274,7 +276,7 @@ function stage(box, nowMs, play) {
     view.prepend(el); el.addEventListener('animationend', () => el.remove());
   };
   let env = null, on = false, raf = 0, last = 0, pieces = [], view, groups = [], cur = -1, hint, eS = 0, bS = 0, hS = 0, kick = 0, kS = 0, lastI = -1;
-  let bg, bgOn = 0, pb = 0, ph = 0, hitB = 0, hitH = 0, bH = 0, sH = 0, rot = 0;
+  let bg, bgOn = 0, pb = 0, hitB = 0, bH = 0;
   const wave = () => { // 저음 타격: 가운데서 퍼지는 충격파
     if (bg.childElementCount > 5) return;
     const w = document.createElement('i'); bg.append(w); w.addEventListener('animationend', () => w.remove());
@@ -321,22 +323,17 @@ function stage(box, nowMs, play) {
       const i = Math.floor(f); if (i !== lastI) { if (env.kickSet.has(i)) kick = 1; lastI = i; }
     }
     kick *= Math.exp(-dt * 6); kS += (kick - kS) * ease(dt, 20);
-    // 드랍(0:50.9) 이후 배경: 브레이크 비트의 저음 타격마다 충격파+빛 펌프, 스네어(고음 튐)마다 빛줄기 번쩍임. 킥 목록은 브레이크에서 거의 비어서 엔벨로프 튐으로 잡음
+    // 드랍(0:50.9) 이후 배경: 브레이크 비트의 저음 타격마다 충격파+빛 펌프. 킥 목록은 브레이크에서 거의 비어서 엔벨로프 튐으로 잡음
     if (bg && env) {
       const drop = on && t >= BREAK - 0.05 && t < BREAK_END;
       bgOn += ((drop ? 1 : 0) - bgOn) * ease(dt, drop ? 10 : 2);
-      const rb = level(env.bass, f), rh = level(env.high, f);
+      const rb = level(env.bass, f);
       if (drop && rb > 0.55 && rb - pb > 0.1 && T - hitB > 0.18) { hitB = T; bH = 1; wave(); }
-      if (drop && rh > 0.42 && rh - ph > 0.08 && T - hitH > 0.15) { hitH = T; sH = 1; }
-      pb += (rb - pb) * ease(dt, 6); ph += (rh - ph) * ease(dt, 6); // 느리게 따라가는 기준선보다 확 튀면 타격 bH *= Math.exp(-dt * 7); sH *= Math.exp(-dt * 9);
-      rot += dt * (8 + 40 * hS + 60 * sH);
+      pb += (rb - pb) * ease(dt, 6); // 느리게 따라가는 기준선보다 확 튀면 타격 bH *= Math.exp(-dt * 7);
       const st = bg.style;
       st.opacity = bgOn.toFixed(3);
-      st.setProperty('--rot', `${rot.toFixed(1)}deg`);
       st.setProperty('--s', (1 + 0.18 * bS + 0.22 * bH).toFixed(3));
       st.setProperty('--g', (0.06 + 0.22 * bH).toFixed(3));
-      st.setProperty('--ray', (0.02 + 0.035 * sH + 0.015 * hS).toFixed(3));
-      st.setProperty('--hue', `${(sH * 15).toFixed(0)}deg`);
     }
     eS += ((on ? 1 : 0) - eS) * ease(dt, on ? 2.4 : 3.5);
     // 1) 주변 요소를 가장자리로
@@ -366,7 +363,7 @@ function stage(box, nowMs, play) {
       while (chI < CH.length && CH[chI][0] <= t) { if (t - CH[chI][0] < 0.25) burst(CH[chI], chI); chI++; }
       const tb = t - REP;
       while (bgI < BGW.length && tb >= 0 && t < REP_END && BGW[bgI][0] <= tb) { if (tb - BGW[bgI][0] < 0.4) echo(BGW[bgI][1], bgI); bgI++; }
-      while (crI < G.length - 1 && tb >= G[crI][0]) { if (tb - G[crI][0] < 1) G[crI][2].forEach((e) => crowd.push(mkCrowd(e))); crI++; } // 가사 묶음이 다시 나올 때마다 그 이모지가 쌓임
+      while (crI < G.length - 1 && tb >= G[crI][0]) { if (tb - G[crI][0] < 1) G[crI][2].forEach((e) => { if (!crowd.some((c) => c.e === e)) crowd.push(mkCrowd(e)); }); crI++; } // 같은 이모지는 하나만 // 가사 묶음이 다시 나올 때마다 그 이모지가 쌓임
     }
     lastT = t;
     let gi = -1; for (let j = 0; j < G.length; j++) if (G[j][0] <= t) gi = j;
