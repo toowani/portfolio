@@ -206,7 +206,7 @@ footer a:hover { color: var(--g900); }
 }
 @media (max-width: 480px) { .ev .nw { white-space: normal; } }
 
-/* ---------- 히어로 대표곡: 한 줄 플레이어 (소리는 숨은 YouTube 플레이어, hub.js) ---------- */
+/* ---------- 히어로 대표곡: 한 줄 플레이어 (사이트에 올린 mp3를 <audio>로, hub.js) ---------- */
 .track {
   position: relative; margin-top: 20px; max-width: 720px;
   display: grid; grid-template-columns: 48px auto 1fr auto auto; grid-template-areas: "play title tl vol yt";
@@ -230,7 +230,6 @@ footer a:hover { color: var(--g900); }
 .track-yt a { display: grid; place-items: center; border-radius: 6px; transition: transform .15s; }
 .track-yt a:hover { transform: scale(1.12); }
 .track-yt svg { width: 22px; height: 22px; }
-.track-player { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
 @media (max-width: 560px) {
   .track { grid-template-columns: 48px 1fr auto; grid-template-areas: "play title yt" "play tl tl"; row-gap: 2px; }
   .track-vol { display: none; } /* 휴대폰은 기기 볼륨 버튼으로 (iOS는 웹 볼륨 조절을 무시) */

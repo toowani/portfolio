@@ -128,54 +128,31 @@
   })();
 })();
 
-// 대표곡 한 줄 플레이어: 소리는 숨긴 SoundCloud 위젯, 화면은 자체 UI
+// 대표곡 한 줄 플레이어: 사이트에 올린 최종 믹스(assets/pseudonecrosis.mp3)를 <audio>로 재생, 화면은 자체 UI
 (() => {
-  const box = document.querySelector('.track[data-sc]');
+  const box = document.querySelector('.track[data-src]');
   if (!box) return;
-  const btn = box.querySelector('.track-play'), bar = box.querySelector('.track-bar');
+  const btn = box.querySelector('.track-play'), bar = box.querySelector('.track-bar'), vol = box.querySelector('.track-volbar');
   const cur = box.querySelector('.track-cur'), dur = box.querySelector('.track-dur');
-  const fmt = (ms) => { const t = ms / 1000; return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; };
-  let w, ready = false, want = false, seeking = false, d = 0, playing = false, pos = 0, posAt = 0;
-  const set = (on) => { playing = on; box.classList.toggle('playing', on); btn.setAttribute('aria-label', on ? '대표곡 일시정지' : '대표곡 재생'); };
-  // 페이지가 다 뜬 뒤 미리 만들어 둠: 첫 클릭에서 바로 재생해야 iOS가 막지 않음
-  const init = () => {
-    const f = document.createElement('iframe');
-    f.title = '대표곡 오디오'; f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1;
-    f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(box.dataset.sc) + '&auto_play=false&visual=false&show_artwork=false';
-    box.querySelector('.track-player').appendChild(f);
-    const s = document.createElement('script');
-    s.src = 'https://w.soundcloud.com/player/api.js';
-    s.onload = () => {
-      const E = SC.Widget.Events;
-      w = SC.Widget(f);
-      w.bind(E.READY, () => {
-        ready = true; w.setVolume(Number(vol.value));
-        w.getDuration((ms) => { d = ms; dur.textContent = fmt(ms); });
-        if (want) w.play();
-      });
-      w.bind(E.PLAY, () => set(true));
-      w.bind(E.PAUSE, () => set(false));
-      w.bind(E.FINISH, () => { set(false); bar.value = '0'; cur.textContent = '0:00'; });
-      w.bind(E.PLAY_PROGRESS, (e) => {
-        pos = e.currentPosition; posAt = performance.now();
-        cur.textContent = fmt(e.currentPosition);
-        if (!seeking && d) bar.value = String(Math.round((e.currentPosition / d) * 1000));
-      });
-    };
-    document.head.appendChild(s);
-  };
-  if (document.readyState === 'complete') init(); else addEventListener('load', init);
-  btn.addEventListener('click', () => {
-    if (!ready) { want = true; return; }
-    playing ? w.pause() : w.play();
+  const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const au = new Audio();
+  au.preload = 'metadata'; au.src = box.dataset.src;
+  let seeking = false;
+  const set = (on) => { box.classList.toggle('playing', on); btn.setAttribute('aria-label', on ? '대표곡 일시정지' : '대표곡 재생'); };
+  au.addEventListener('loadedmetadata', () => { dur.textContent = fmt(au.duration); });
+  au.addEventListener('play', () => set(true));
+  au.addEventListener('pause', () => set(false));
+  au.addEventListener('ended', () => { bar.value = '0'; cur.textContent = '0:00'; });
+  au.addEventListener('timeupdate', () => {
+    cur.textContent = fmt(au.currentTime);
+    if (!seeking && au.duration) bar.value = String(Math.round((au.currentTime / au.duration) * 1000));
   });
-  const nowMs = () => (playing ? pos + performance.now() - posAt : pos);
-  const play = () => { if (!ready) want = true; else if (!playing) w.play(); };
-  stage(box, nowMs, play);
-  const vol = box.querySelector('.track-volbar');
-  vol.addEventListener('input', () => { if (ready) w.setVolume(Number(vol.value)); });
-  bar.addEventListener('input', () => { seeking = true; if (d) cur.textContent = fmt((bar.value / 1000) * d); });
-  bar.addEventListener('change', () => { seeking = false; if (ready && d) w.seekTo((bar.value / 1000) * d); });
+  const play = () => au.play().catch(() => {});
+  btn.addEventListener('click', () => (au.paused ? play() : au.pause()));
+  bar.addEventListener('input', () => { seeking = true; if (au.duration) cur.textContent = fmt((bar.value / 1000) * au.duration); });
+  bar.addEventListener('change', () => { seeking = false; if (au.duration) au.currentTime = (bar.value / 1000) * au.duration; });
+  vol.addEventListener('input', () => { au.volume = vol.value / 100; });
+  stage(box, () => au.currentTime * 1000, play);
 })();
 
 // 이스터에그: 대표곡 제목을 두 번 누르면 주변 요소가 화면 가장자리로 밀려나고, 가운데에 가사 타이포그래피가 뜬다.
