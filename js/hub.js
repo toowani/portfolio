@@ -401,8 +401,23 @@ function stage(box, nowMs, play) {
           const a = s.a + T * 0.25;
           x = Math.cos(a) * W * s.rx; y = Math.sin(a) * H * s.ry + Math.sin(T * 1.6 + s.ph) * 14;
         }
-        x += s.ox ?? 0; y -= q * 160;
-        const sc = e * (1 + 0.25 * kS) * (1 - q * 0.5), rot = Math.sin(T + s.ph) * s.spin + (1 - e) * 180;
+        // 커서에 밀린 만큼(용수철로 제자리 복귀) — 악어·앨범 커버 등 가사 둘레 이모지도 커서와 부딪힘
+        s.px ??= 0; s.py ??= 0; s.vx ??= 0; s.vy ??= 0;
+        s.vx += (-s.px * 30 - s.vx * 6) * dt; s.vy += (-s.py * 30 - s.vy * 6) * dt; s.px += s.vx * dt; s.py += s.vy * dt;
+        x += s.px; y += s.py;
+        if (mouse && p > 0.5 && q < 0.5) {
+          s.w ||= s.el.offsetWidth;
+          const dx = x - mouse.x, dy = y - mouse.y, d = Math.hypot(dx, dy) || 1, R = s.w * 0.45 + 60;
+          if (d < R) {
+            const nx = dx / d, ny = dy / d, add = Math.max(0, 700 - (s.vx * nx + s.vy * ny));
+            s.px += nx * (R - d); s.py += ny * (R - d); x += nx * (R - d); y += ny * (R - d); s.vx += nx * add; s.vy += ny * add;
+            if (T - (s.hit || 0) > 0.25) { s.hit = T; pop(mouse.x + nx * 60, mouse.y + ny * 60, Math.atan2(ny, nx)); }
+          }
+        }
+        y -= q * 160;
+        const hp = Math.exp(-(T - (s.hit || -9)) * 8);
+        s.el.style.filter = hp > 0.02 ? `drop-shadow(0 0 ${(18 * hp).toFixed(1)}px rgba(49,130,246,${(0.9 * hp).toFixed(2)})) brightness(${(1 + 0.5 * hp).toFixed(2)})` : '';
+        const sc = e * (1 + 0.25 * kS + 0.35 * hp) * (1 - q * 0.5), rot = Math.sin(T + s.ph) * s.spin + (1 - e) * 180;
         s.el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})${s.swim ? ' scaleX(-1)' : ''}`;
         s.el.style.opacity = (Math.min(1, p * 2) * (1 - q)).toFixed(3);
       }
