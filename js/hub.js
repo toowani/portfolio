@@ -317,7 +317,7 @@ function stage(box, nowMs, play) {
     if (on) { play(); if (!pieces.length) start(); }
     else for (const g of groups) if (g.out < 0) g.out = performance.now() / 1000;
   };
-  title.addEventListener('click', (ev) => { ev.preventDefault(); toggle(); });
+  title.addEventListener('click', (ev) => { ev.preventDefault(); document.activeElement?.blur(); toggle(); });
   title.style.cursor = 'pointer';
   addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && on) toggle(); });
 }

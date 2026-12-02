@@ -281,4 +281,4 @@ html.staging .track { z-index: 40; background: #fff; box-shadow: 0 12px 40px rgb
   transition: opacity .15s, transform .15s, visibility .15s;
 }
 .word-note b { font-size: 15px; color: var(--g900); }
-.word:hover .word-note, .word:focus .word-note { opacity: 1; visibility: visible; transform: none; }
+.word:hover .word-note, .word:focus-visible .word-note { /* 클릭으로 생긴 포커스에선 안 뜨게: 제목 클릭은 가사 화면 전환용 */ opacity: 1; visibility: visible; transform: none; }
