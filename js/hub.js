@@ -209,18 +209,26 @@ function egg(box, nowMs, play) {
     const W = innerWidth, H = innerHeight, R = Math.min(W, H) * 0.4 * (1 + 0.18 * bS + 0.1 * kS), AX = Math.min(1.6, Math.max(1, W / H)); // 가로로 넓은 화면은 옆으로 더 펼침
     const t = nowMs() / 1000, k = Math.floor(t / SHAPE_SEC) % SHAPES.length;
     const a = ease(dt, on ? 2.2 : 3.2);
+    const tilt = 0.55 + 0.2 * Math.sin(t * 0.35) + 0.08 * bS, yaw = 0.45 * Math.sin(t * 0.22);
+    const cX = Math.cos(tilt), sX = Math.sin(tilt), cY = Math.cos(yaw), sY = Math.sin(yaw);
     let moving = 0;
     pieces.forEach((p, idx) => {
-      let tx = 0, ty = 0, tz = 0, ry = 0, sc = 1;
+      let tx = 0, ty = 0, tz = 0, ry = 0, rx = 0, rz = 0, sc = 1;
       if (on) {
-        const [x, y, z, r] = SHAPES[k](idx / pieces.length, ang, R);
-        tx = W / 2 + x * AX - p.cx; ty = H / 2 + y - p.cy; tz = z; ry = r; sc = p.fit * (1 + 0.08 * kS);
+        let [x, y, z, r] = SHAPES[k](idx / pieces.length, ang, R);
+        x *= AX;
+        // 카메라 기울기: 대형 전체를 X축(앞으로 숙임)·Y축(좌우 흔들림)으로 돌려 원근감을 만든다
+        const y1 = y * cX - z * sX, z1 = y * sX + z * cX;
+        const x2 = x * cY + z1 * sY, z2 = -x * sY + z1 * cY;
+        tx = W / 2 + x2 - p.cx; ty = H / 2 + y1 - p.cy; tz = z2 * 1.4;
+        ry = r + yaw * 57.3; rx = tilt * 57.3 * 0.8 + Math.sin(ang * 2 + idx) * 12; rz = Math.sin(ang + idx * 0.7) * 14 * (0.5 + kS);
+        sc = p.fit * (1 + 0.08 * kS);
       }
       const st = p.st;
       st.x += (tx - st.x) * a; st.y += (ty - st.y) * a; st.z += (tz - st.z) * a; st.s += (sc - st.s) * a;
-      st.ry += (ry - st.ry) * a;
-      moving = Math.max(moving, Math.abs(st.x), Math.abs(st.y), Math.abs(st.z), Math.abs(st.s - 1) * 100);
-      p.el.style.transform = `perspective(1000px) translate3d(${st.x.toFixed(1)}px,${st.y.toFixed(1)}px,${st.z.toFixed(1)}px) rotateY(${st.ry.toFixed(1)}deg) scale(${st.s.toFixed(3)})`;
+      st.ry += (ry - st.ry) * a; st.rx += (rx - st.rx) * a; st.rz += (rz - st.rz) * a;
+      moving = Math.max(moving, Math.abs(st.x), Math.abs(st.y), Math.abs(st.z), Math.abs(st.s - 1) * 100, Math.abs(st.rx), Math.abs(st.rz));
+      p.el.style.transform = `perspective(800px) translate3d(${st.x.toFixed(1)}px,${st.y.toFixed(1)}px,${st.z.toFixed(1)}px) rotateX(${st.rx.toFixed(1)}deg) rotateY(${st.ry.toFixed(1)}deg) rotateZ(${st.rz.toFixed(1)}deg) scale(${st.s.toFixed(3)})`;
     });
     if (!on && moving < 0.5) return stop();
     raf = requestAnimationFrame(frame);
@@ -229,7 +237,7 @@ function egg(box, nowMs, play) {
     pieces = [...document.querySelectorAll(SEL)].map((el) => {
       const r = el.getBoundingClientRect();
       el.classList.add('egg-piece');
-      return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, fit: Math.min(1, 170 / Math.max(r.width, r.height * 1.6, 1)), st: { x: 0, y: 0, z: 0, ry: 0, s: 1 } };
+      return { el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, fit: Math.min(1, 170 / Math.max(r.width, r.height * 1.6, 1)), st: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1 } };
     });
     document.documentElement.classList.add('egg');
     hint = Object.assign(document.createElement('button'), { type: 'button', className: 'egg-hint', textContent: '🐊 되돌리기 (Esc)' });
