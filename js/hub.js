@@ -236,6 +236,16 @@ function stage(box, nowMs, play) {
   addEventListener('pointermove', aim, { passive: true }); addEventListener('pointerdown', aim, { passive: true });
   addEventListener('pointerup', (ev) => { if (ev.pointerType !== 'mouse') mouse = null; });
   document.addEventListener('pointerleave', () => { mouse = null; });
+  const pop = (x, y, a) => { // 커서 충돌: 퍼지는 고리 + 튕겨 나가는 방향으로 불꽃 몇 개
+    if (view.querySelectorAll('.stage-pop').length > 12) return;
+    const el = document.createElement('span'); el.className = 'stage-pop';
+    el.style.cssText = `--x:${x.toFixed(0)}px;--y:${y.toFixed(0)}px`;
+    for (let k = 0; k < 6; k++) {
+      const sp = document.createElement('i'), d = a + rnd(-0.9, 0.9), r = rnd(40, 90);
+      sp.style.cssText = `--dx:${(Math.cos(d) * r).toFixed(0)}px;--dy:${(Math.sin(d) * r).toFixed(0)}px`; el.append(sp);
+    }
+    view.append(el); setTimeout(() => el.remove(), 600);
+  };
   // 원(이모지) ↔ 상자(글자 줄·플레이어) 충돌: 밀어내고 법선 방향 속도를 반사
   const hitBox = (c, b, e) => {
     const qx = Math.max(b.l, Math.min(c.x, b.r)), qy = Math.max(b.t, Math.min(c.y, b.b));
@@ -375,7 +385,7 @@ function stage(box, nowMs, play) {
         s.el.style.opacity = (Math.min(1, p * 2) * (1 - q)).toFixed(3);
       }
     }
-    // 3) 반복 구간 이모지: 벽·글자·플레이어·서로·커서와 부딪히는 물리.
+    // 3) 반복 구간 이모지: 벽·글자·플레이어·커서와 부딪히는 물리(이모지끼리는 겹쳐도 통과).
     //    평소엔 가장자리 궤도로 끌리고, riser 동안 가운데로 점점 모였다가, 드랍에 사방으로 터지고 브레이크 동안 빠르게 튕김
     if (crowd.length) {
       const wild = t >= BREAK && t < BREAK_END, pull = t < BREAK ? clamp((t - RISE) / (RISE_TOP - RISE)) : 0, e = wild ? 0.95 : 0.6;
@@ -385,7 +395,8 @@ function stage(box, nowMs, play) {
       const boxes = groups.filter((g) => g.out < 0).flatMap((g) => [...g.el.querySelectorAll('.stage-line')]).map((l) => l.getBoundingClientRect()).filter((r) => r.width).concat(box.getBoundingClientRect()).map(toBox);
       for (const c of crowd) {
         const p = clamp((T - c.born) / 0.6);
-        c.sc = back(p) * (1 + 0.3 * kS) * (wild ? 1.15 : 0.85);
+        const hp = c.hp = Math.exp(-(T - (c.hit || -9)) * 8); // 커서에 맞으면 잠깐 부풀었다 돌아옴
+        c.sc = back(p) * (1 + 0.3 * kS + 0.35 * hp) * (wild ? 1.15 : 0.85);
         c.w ||= c.el.offsetWidth; c.rad = c.w * 0.45 * c.sc;
         if (wild) { // 속도를 일정하게 유지, 킥마다 가속
           const sp = Math.hypot(c.vx, c.vy) || 1, g = 1 + ((750 * (1 + kS)) / sp - 1) * ease(dt, 3);
@@ -401,17 +412,11 @@ function stage(box, nowMs, play) {
           if (d < R) {
             const nx = dx / d, ny = dy / d, add = Math.max(0, 700 - (c.vx * nx + c.vy * ny));
             c.x = mouse.x + nx * R; c.y = mouse.y + ny * R; c.vx += nx * add; c.vy += ny * add;
+            if (T - (c.hit || 0) > 0.25) { c.hit = T; pop(mouse.x + nx * 60, mouse.y + ny * 60, Math.atan2(ny, nx)); } // 닿은 자리에 튕김 효과
           }
         }
         const sp = Math.hypot(c.vx, c.vy); if (sp > 2500) { c.vx *= 2500 / sp; c.vy *= 2500 / sp; }
         c.x += c.vx * dt; c.y += c.vy * dt;
-      }
-      for (let a = 0; a < crowd.length; a++) for (let b = a + 1; b < crowd.length; b++) { // 이모지끼리
-        const A = crowd[a], B = crowd[b], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy), R = A.rad + B.rad;
-        if (d >= R || d === 0) continue;
-        const nx = dx / d, ny = dy / d, o = (R - d) / 2, vn = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;
-        A.x -= nx * o; A.y -= ny * o; B.x += nx * o; B.y += ny * o;
-        if (vn < 0) { const j = (-(1 + e) * vn) / 2; A.vx -= j * nx; A.vy -= j * ny; B.vx += j * nx; B.vy += j * ny; }
       }
       for (const c of crowd) {
         for (const b of boxes) hitBox(c, b, e);
@@ -420,6 +425,7 @@ function stage(box, nowMs, play) {
         if (c.y > ym) { c.y = ym; c.vy = -Math.abs(c.vy) * e; } else if (c.y < -ym) { c.y = -ym; c.vy = Math.abs(c.vy) * e; }
         c.el.style.transform = `translate(-50%,-50%) translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${c.rot.toFixed(1)}deg) scale(${c.sc.toFixed(3)})${c.swim ? ' scaleX(-1)' : ''}`;
         c.el.style.opacity = Math.min(1, clamp((T - c.born) / 0.6) * 2).toFixed(3);
+        c.el.style.filter = c.hp > 0.02 ? `drop-shadow(0 0 ${(18 * c.hp).toFixed(1)}px rgba(49,130,246,${(0.9 * c.hp).toFixed(2)})) brightness(${(1 + 0.5 * c.hp).toFixed(2)})` : '';
       }
     }
     if (!on && moving < 0.1 && eS < 0.003) return stop();

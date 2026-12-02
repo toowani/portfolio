@@ -347,3 +347,10 @@ html[data-theme="dark"] .org { background: #fff; } /* 회사·학교 로고는 �
 }
 
 .stage-emo.img { will-change: auto; } /* will-change면 처음(작게 등장할 때) 크기로 래스터를 고정해 커버가 흐려짐 */
+/* 커서에 이모지가 맞은 자리: 파란 고리 + 불꽃 */
+.stage-pop { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: translate(var(--x), var(--y)); pointer-events: none; }
+.stage-pop::before { content: ""; position: absolute; left: -30px; top: -30px; width: 60px; height: 60px; border-radius: 50%; border: 3px solid #3182f6; box-shadow: 0 0 18px rgba(49, 130, 246, .6); animation: pop-ring .5s ease-out forwards; }
+.stage-pop i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #b197fc; box-shadow: 0 0 8px #b197fc; animation: pop-spark .5s ease-out forwards; }
+.stage-pop i:nth-child(odd) { background: #3182f6; box-shadow: 0 0 8px #3182f6; }
+@keyframes pop-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.8); opacity: 0; } }
+@keyframes pop-spark { from { transform: translate(0, 0) scale(1); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
