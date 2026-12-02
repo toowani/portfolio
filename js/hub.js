@@ -179,41 +179,66 @@
 })();
 
 // 이스터에그: 대표곡 제목을 두 번 누르면 주변 요소가 화면 가장자리로 밀려나고, 가운데에 가사 타이포그래피가 뜬다.
-//  - 가사: archive의 rtf. 줄 시작 시각은 보컬 스템을 whisper로 받아쓴 단어 타이밍, 단어 시각은 줄 안에서 고르게 나눔.
-//  - 글자마다 3D로 날아와 박히고(등장), 줄이 바뀌면 흩어지며 사라지고(퇴장), 킥에 튀고 저음에 숨 쉰다.
+//  - 가사: archive의 rtf. 줄 시작 시각은 보컬 스템을 whisper로 받아쓴 단어 타이밍.
+//    한 줄이 평균 1초라 읽기 어려워서, 뜻이 이어지는 줄을 2~3줄씩 묶어 한 화면에 2~4초 머물게 함.
+//  - 글자는 줄 시작에 맞춰 3D로 날아와 박히고, 묶음이 바뀌면 흩어지며 사라진다. 이모지·악어·앨범 커버가 둘레를 떠다닌다.
 //  - 소리 데이터(assets/pseudo-env.json)는 음원에서 0.05초 단위로 미리 뽑아 둔 것 — 위젯 오디오는 교차 출처라 직접 분석 불가.
 function stage(box, nowMs, play) {
   const title = box.querySelector('.track-title');
   if (!title) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const L = [[0, 'back to basic'], [0.8, 'do my race'], [1.2, '여긴 아냐 어드벤쳐'], [2.6, '되겠지 미로'], [3.7, '챙겨봐 두 눈'],
-    [4.6, '2 packs on my back'], [5.5, 'you kick off'], [6.9, '난 느꼈어 내리막길'], [8.1, '여긴 가속이 붙거든'], [9.1, 'P4L'],
-    [10.2, '아님 못해요 brother'], [11.1, 'vision은 canon'], [11.9, '동급 혹은 그 이상이'], [13.3, '되지 난 다 걸어'], [14.5, 'do my things'],
-    [15.1, '그리지 꿈을 선명하게'], [16.6, '왜 상대하려 해'], [17.5, '넌 내 상대가 안 되는데'], [19.1, '꿈만 좇는 개가 됐네'],
-    [20.7, '미친 개처럼 짖어볼게'], [22.8, 'RIP your thing'], [23.7, '난 챙겨볼게 내 인생'], [25.6, 'PSEUDO NECROSIS']];
+  const CROC = 'img:assets/favicon.svg', COVER = 'img:assets/cover-pseudonecrosis.jpg';
+  // [묶음 시작, [[줄 시작, 글, 클래스]...], [이모지/이미지...]]
+  const G = [
+    [0, [[0, 'back to basic'], [0.8, 'do my race']], ['🔙', '🏁']],
+    [1.2, [[1.2, '여긴 아냐 어드벤쳐'], [2.6, '되겠지 미로']], ['🗺️', '🌀']],
+    [3.7, [[3.7, '챙겨봐 두 눈'], [4.6, '2 packs on my back'], [5.5, 'you kick off']], ['👀', '🎒', '⚽']],
+    [6.9, [[6.9, '난 느꼈어 내리막길'], [8.1, '여긴 가속이 붙거든']], ['🎢', '🚀']],
+    [9.1, [[9.1, 'P4L'], [10.2, '아님 못해요 brother']], [CROC, '🤝', CROC]],
+    [11.1, [[11.1, 'vision은 canon'], [11.9, '동급 혹은 그 이상이'], [13.3, '되지 난 다 걸어']], ['📸', '⚖️', '🎲']],
+    [14.5, [[14.5, 'do my things'], [15.1, '그리지 꿈을 선명하게']], ['🛠️', '🌈']],
+    [16.6, [[16.6, '왜 상대하려 해'], [17.5, '넌 내 상대가 안 되는데']], ['🥊', '🙅']],
+    [19.1, [[19.1, '꿈만 좇는 개가 됐네'], [20.7, '미친 개처럼 짖어볼게']], ['🐕', '🐺', '💭']],
+    [22.8, [[22.8, 'RIP your thing'], [23.7, '난 챙겨볼게 내 인생']], ['🪦', '🔥']],
+    [26.4, [[26.4, 'PSEUDONECROSIS'], [27.2, 'SEMIDIGITAL (feat. wani)', 'credit'], [27.8, 'prod. semidigital', 'credit']], [COVER, '🎧', CROC]],
+  ];
   const SEL = '.photo-box, .term, .hero h1, .lede, .mail, .socials .btn, .fact, .sec-head, .tl-head, .tl-year, .project-grid > *';
   const TAU = Math.PI * 2, rnd = (a, b) => a + Math.random() * (b - a);
   const ease = (dt, r) => 1 - Math.exp(-dt * r);
   const back = (x) => { const c = 1.7; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; }; // 살짝 넘쳤다 돌아오는 등장 곡선
-  let env, on = false, raf = 0, last = 0, pieces = [], view, lines = [], cur = -1, hint, eS = 0, bS = 0, hS = 0, kick = 0, kS = 0, lastI = -1;
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  let env, on = false, raf = 0, last = 0, pieces = [], view, groups = [], cur = -1, hint, eS = 0, bS = 0, hS = 0, kick = 0, kS = 0, lastI = -1;
   const level = (arr, f) => { const i = Math.floor(f), t = f - i; return ((arr[i] ?? 0) * (1 - t) + (arr[i + 1] ?? 0) * t) / 99; };
 
-  const makeLine = (idx) => {
-    const [t0, text] = L[idx], t1 = L[idx + 1]?.[0] ?? t0 + 3;
-    const words = text.split(' '), el = document.createElement('div');
-    el.className = `stage-line v${idx % 4}`;
-    const chars = [];
-    words.forEach((w, wi) => {
-      const ws = document.createElement('span'); ws.className = 'stage-word';
-      const at = t0 + ((t1 - t0) * 0.8 * wi) / words.length;
-      [...w].forEach((ch, ci) => {
-        const c = document.createElement('span'); c.className = 'stage-ch'; c.textContent = ch; ws.append(c);
-        chars.push({ el: c, at: at + ci * 0.025, dx: rnd(-1, 1) * 260, dy: rnd(-1, 1) * 200, dz: rnd(300, 900), r: rnd(-120, 120), ox: rnd(-1, 1), oy: rnd(-1, 1), ph: rnd(0, TAU) });
+  const makeGroup = (gi) => {
+    const [, lines, emos] = G[gi], el = document.createElement('div');
+    el.className = `stage-group v${gi % 4}`;
+    const chars = [], sprites = [];
+    lines.forEach(([t0, text, cls], li) => {
+      const t1 = lines[li + 1]?.[0] ?? t0 + 1, line = document.createElement('div');
+      line.className = 'stage-line' + (cls ? ' ' + cls : '');
+      const words = text.split(' ');
+      words.forEach((w, wi) => {
+        const ws = document.createElement('span'); ws.className = 'stage-word';
+        const at = t0 + (Math.min(t1 - t0, 1.2) * 0.7 * wi) / words.length;
+        [...w].forEach((ch, ci) => {
+          const c = document.createElement('span'); c.className = 'stage-ch'; c.textContent = ch; ws.append(c);
+          chars.push({ el: c, at: at + ci * 0.015, dx: rnd(-1, 1) * 240, dy: rnd(-1, 1) * 180, dz: rnd(300, 800), r: rnd(-100, 100), ox: rnd(-1, 1), oy: rnd(-1, 1), ph: rnd(0, TAU) });
+        });
+        line.append(ws, ' ');
       });
-      el.append(ws, ' ');
+      el.append(line);
+    });
+    emos.forEach((e, k) => {
+      const sp = document.createElement('span'); sp.className = 'stage-emo';
+      if (e.startsWith('img:')) { const im = new Image(); im.src = e.slice(4); im.alt = ''; sp.append(im); sp.classList.add('img'); }
+      else sp.textContent = e;
+      const a = (k / emos.length) * TAU + rnd(-0.5, 0.5) + gi;
+      sprites.push({ el: sp, at: G[gi][0] + 0.2 + k * 0.35, a, rx: rnd(0.32, 0.42), ry: rnd(0.28, 0.36), spin: rnd(-40, 40), ph: rnd(0, TAU), swim: e === CROC });
+      view.append(sp);
     });
     view.append(el);
-    return { el, chars, out: -1 };
+    return { el, chars, sprites, out: -1 };
   };
   const frame = (now) => {
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
@@ -242,27 +267,45 @@ function stage(box, nowMs, play) {
       p.el.style.transform = `translate(${st.x.toFixed(1)}px,${st.y.toFixed(1)}px) rotate(${st.r.toFixed(2)}deg) scale(${st.s.toFixed(3)})`;
       if (!p.track) p.el.style.opacity = st.o.toFixed(3);
     }
-    // 2) 가사
+    // 2) 가사 묶음
     view.style.opacity = eS.toFixed(3);
-    view.style.setProperty('--pulse', (1 + 0.07 * bS + 0.05 * kS).toFixed(3));
-    let idx = -1; for (let j = 0; j < L.length; j++) if (L[j][0] <= t) idx = j;
-    if (on && idx !== cur) {
-      for (const ln of lines) if (ln.out < 0) ln.out = T;
-      if (idx >= 0) lines.push(makeLine(idx));
-      cur = idx;
+    view.style.setProperty('--pulse', (1 + 0.06 * bS + 0.04 * kS).toFixed(3));
+    let gi = -1; for (let j = 0; j < G.length; j++) if (G[j][0] <= t) gi = j;
+    if (on && gi !== cur) {
+      for (const g of groups) if (g.out < 0) g.out = T;
+      if (gi >= 0) groups.push(makeGroup(gi));
+      cur = gi;
     }
-    lines = lines.filter((ln) => { if (ln.out >= 0 && T - ln.out > 0.9) { ln.el.remove(); return false; } return true; });
-    for (const ln of lines) {
-      const q = ln.out < 0 ? 0 : Math.min(1, (T - ln.out) / 0.8);
-      ln.chars.forEach((c, n) => {
-        const p = still ? 1 : Math.max(0, Math.min(1, (t - c.at) / 0.45)), e = back(p);
-        const jx = Math.sin(T * 40 + c.ph) * hS * 3, bounce = -Math.abs(Math.sin(n * 0.9 + T * 2)) * kS * 22;
+    groups = groups.filter((g) => {
+      if (g.out >= 0 && T - g.out > 0.9) { g.el.remove(); g.sprites.forEach((s) => s.el.remove()); return false; }
+      return true;
+    });
+    for (const g of groups) {
+      const q = g.out < 0 ? 0 : clamp((T - g.out) / 0.8);
+      g.chars.forEach((c, n) => {
+        const p = still ? 1 : clamp((t - c.at) / 0.35), e = back(p);
+        const jx = Math.sin(T * 40 + c.ph) * hS * 2.5, bounce = -Math.abs(Math.sin(n * 0.9 + T * 2)) * kS * 18;
         const x = c.dx * (1 - e) + c.ox * q * 420 + jx, y = c.dy * (1 - e) + c.oy * q * 300 + bounce + q * q * 200;
         const z = c.dz * (1 - e) - q * 400, r = c.r * (1 - e) + c.ox * q * 180;
         c.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,${z.toFixed(1)}px) rotate(${r.toFixed(1)}deg)`;
         c.el.style.opacity = (Math.min(1, p * 2) * (1 - q)).toFixed(3);
         c.el.classList.toggle('hit', p > 0 && p < 1);
       });
+      for (const s of g.sprites) {
+        const p = still ? 1 : clamp((t - s.at) / 0.5), e = back(p);
+        let x, y;
+        if (s.swim) { // 악어는 화면을 가로질러 헤엄침
+          const u = ((T * 0.12 + s.ph) % 1.4) - 0.2;
+          x = (u - 0.5) * W; y = Math.sin(T * 2 + s.ph) * 24 + (s.a % 2 > 1 ? -1 : 1) * H * 0.3;
+        } else {
+          const a = s.a + T * 0.25;
+          x = Math.cos(a) * W * s.rx; y = Math.sin(a) * H * s.ry + Math.sin(T * 1.6 + s.ph) * 14;
+        }
+        x += s.ox ?? 0; y -= q * 160;
+        const sc = e * (1 + 0.25 * kS) * (1 - q * 0.5), rot = Math.sin(T + s.ph) * s.spin + (1 - e) * 180;
+        s.el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) rotate(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})${s.swim ? ' scaleX(-1)' : ''}`;
+        s.el.style.opacity = (Math.min(1, p * 2) * (1 - q)).toFixed(3);
+      }
     }
     if (!on && moving < 0.5 && eS < 0.01) return stop();
     raf = requestAnimationFrame(frame);
@@ -284,7 +327,7 @@ function stage(box, nowMs, play) {
   const stop = () => {
     cancelAnimationFrame(raf);
     for (const p of pieces) { p.el.style.transform = ''; p.el.style.opacity = ''; p.el.classList.remove('stage-piece'); }
-    pieces = []; lines = []; view?.remove(); hint?.remove();
+    pieces = []; groups = []; view?.remove(); hint?.remove();
     document.documentElement.classList.remove('staging');
   };
   const toggle = async () => {
@@ -295,7 +338,7 @@ function stage(box, nowMs, play) {
     on = !on;
     if (hint) hint.hidden = !on;
     if (on) { play(); if (!pieces.length) start(); }
-    else for (const ln of lines) if (ln.out < 0) ln.out = performance.now() / 1000;
+    else for (const g of groups) if (g.out < 0) g.out = performance.now() / 1000;
   };
   title.addEventListener('dblclick', (ev) => { ev.preventDefault(); getSelection()?.removeAllRanges(); toggle(); });
   addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && on) toggle(); });

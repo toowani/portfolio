@@ -245,19 +245,27 @@ html.staging .track { z-index: 40; background: #fff; box-shadow: 0 12px 40px rgb
   position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; pointer-events: none; perspective: 900px;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .92), rgba(255, 255, 255, .55) 70%, transparent);
 }
-.stage-line {
-  grid-area: 1 / 1; max-width: 90vw; text-align: center; line-height: 1.02; word-break: keep-all;
-  font-size: clamp(48px, 9vw, 150px); font-weight: 900; letter-spacing: -.04em; color: var(--g900);
+.stage-group {
+  grid-area: 1 / 1; max-width: 90vw; display: grid; gap: .15em; justify-items: center; text-align: center;
   transform: scale(var(--pulse, 1)); transform-style: preserve-3d;
 }
+.stage-line {
+  line-height: 1.05; word-break: keep-all; transform-style: preserve-3d;
+  font-size: clamp(36px, 6.4vw, 108px); font-weight: 900; letter-spacing: -.04em; color: var(--g900);
+}
+.stage-line.credit { font-size: clamp(16px, 1.8vw, 26px); font-weight: 700; letter-spacing: .02em; color: var(--g500); }
 .stage-word { display: inline-block; white-space: nowrap; transform-style: preserve-3d; }
 .stage-ch { display: inline-block; will-change: transform, opacity; transition: color .25s, text-shadow .25s; }
 .stage-ch.hit { color: var(--blue); text-shadow: 0 0 24px rgba(49, 130, 246, .45); }
-/* 줄마다 다른 글자 스타일: 꽉 찬 검정 / 외곽선 / 파랑·보라 그라데이션 / 기울인 대문자 */
-.stage-line.v1 .stage-ch { color: transparent; -webkit-text-stroke: 2px var(--g900); }
-.stage-line.v1 .stage-ch.hit { -webkit-text-stroke-color: var(--blue); }
-.stage-line.v2 .stage-ch { background: linear-gradient(120deg, #3182f6, #b197fc 60%, #ff5c8a); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.stage-line.v3 { font-style: italic; text-transform: uppercase; letter-spacing: -.02em; }
+/* 묶음마다 다른 글자 스타일: 꽉 찬 검정 / 외곽선 / 파랑·보라 그라데이션 / 기울인 대문자 */
+.stage-group.v1 .stage-line:not(.credit) .stage-ch { color: transparent; -webkit-text-stroke: 2px var(--g900); }
+.stage-group.v1 .stage-ch.hit { -webkit-text-stroke-color: var(--blue); }
+.stage-group.v2 .stage-line:not(.credit) .stage-ch { background: linear-gradient(120deg, #3182f6, #b197fc 60%, #ff5c8a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stage-group.v3 .stage-line:not(.credit) { font-style: italic; text-transform: uppercase; letter-spacing: -.02em; }
+/* 둘레를 떠다니는 이모지·이미지 */
+.stage-emo { position: absolute; left: 50%; top: 50%; font-size: clamp(40px, 5vw, 76px); line-height: 1; will-change: transform, opacity; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .15)); }
+.stage-emo.img img { display: block; width: clamp(64px, 7vw, 110px); height: auto; }
+.stage-emo.img img[src*="cover"] { border-radius: 14px; width: clamp(90px, 10vw, 150px); }
 .stage-exit {
   position: fixed; left: 50%; top: 20px; z-index: 50; transform: translateX(-50%);
   padding: 10px 16px; border: 0; border-radius: 999px; cursor: pointer;
