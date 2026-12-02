@@ -329,14 +329,14 @@ function stage(box, nowMs, play) {
       if (drop && rb > 0.55 && rb - pb > 0.1 && T - hitB > 0.18) { hitB = T; bH = 1; wave(); }
       if (drop && rh > 0.42 && rh - ph > 0.08 && T - hitH > 0.15) { hitH = T; sH = 1; }
       pb += (rb - pb) * ease(dt, 6); ph += (rh - ph) * ease(dt, 6); // 느리게 따라가는 기준선보다 확 튀면 타격 bH *= Math.exp(-dt * 7); sH *= Math.exp(-dt * 9);
-      rot += dt * (25 + 220 * hS + 400 * sH);
+      rot += dt * (8 + 40 * hS + 60 * sH);
       const st = bg.style;
       st.opacity = bgOn.toFixed(3);
       st.setProperty('--rot', `${rot.toFixed(1)}deg`);
       st.setProperty('--s', (1 + 0.18 * bS + 0.22 * bH).toFixed(3));
       st.setProperty('--g', (0.15 + 0.6 * bH).toFixed(3));
-      st.setProperty('--ray', (0.12 + 0.3 * sH + 0.12 * hS).toFixed(3));
-      st.setProperty('--hue', `${(sH * 60).toFixed(0)}deg`);
+      st.setProperty('--ray', (0.035 + 0.06 * sH + 0.03 * hS).toFixed(3));
+      st.setProperty('--hue', `${(sH * 15).toFixed(0)}deg`);
     }
     eS += ((on ? 1 : 0) - eS) * ease(dt, on ? 2.4 : 3.5);
     // 1) 주변 요소를 가장자리로
