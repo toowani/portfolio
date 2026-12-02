@@ -128,48 +128,46 @@
   })();
 })();
 
-// 대표곡 한 줄 플레이어: 소리는 숨긴 YouTube 플레이어, 화면은 자체 UI
+// 대표곡 한 줄 플레이어: 소리는 숨긴 SoundCloud 위젯, 화면은 자체 UI
 (() => {
-  const box = document.querySelector('.track[data-yt]');
+  const box = document.querySelector('.track[data-sc]');
   if (!box) return;
   const btn = box.querySelector('.track-play'), bar = box.querySelector('.track-bar');
   const cur = box.querySelector('.track-cur'), dur = box.querySelector('.track-dur');
-  const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  let player, ready = false, want = false, seeking = false;
-  const sync = () => {
-    if (!ready) return;
-    const d = player.getDuration() || 0, t = player.getCurrentTime() || 0;
-    if (d) dur.textContent = fmt(d);
-    cur.textContent = fmt(t);
-    if (!seeking && d) bar.value = String(Math.round((t / d) * 1000));
-  };
+  const fmt = (ms) => { const t = ms / 1000; return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; };
+  let w, ready = false, want = false, seeking = false, d = 0, playing = false;
+  const set = (on) => { playing = on; box.classList.toggle('playing', on); btn.setAttribute('aria-label', on ? '대표곡 일시정지' : '대표곡 재생'); };
   // 페이지가 다 뜬 뒤 미리 만들어 둠: 첫 클릭에서 바로 재생해야 iOS가 막지 않음
   const init = () => {
-    window.onYouTubeIframeAPIReady = () => {
-      player = new YT.Player('track-player', {
-        host: 'https://www.youtube-nocookie.com', videoId: box.dataset.yt, width: 1, height: 1,
-        playerVars: { playsinline: 1, controls: 0, disablekb: 1 },
-        events: {
-          onReady: () => { ready = true; player.unMute(); player.setVolume(100); sync(); if (want) player.playVideo(); },
-          onStateChange: (e) => {
-            const on = e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING;
-            box.classList.toggle('playing', on);
-            btn.setAttribute('aria-label', on ? '대표곡 일시정지' : '대표곡 재생');
-            if (e.data === YT.PlayerState.ENDED) { bar.value = '0'; cur.textContent = '0:00'; }
-          },
-        },
+    const f = document.createElement('iframe');
+    f.title = '대표곡 오디오'; f.allow = 'autoplay; encrypted-media'; f.tabIndex = -1;
+    f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(box.dataset.sc) + '&auto_play=false&visual=false&show_artwork=false';
+    box.querySelector('.track-player').appendChild(f);
+    const s = document.createElement('script');
+    s.src = 'https://w.soundcloud.com/player/api.js';
+    s.onload = () => {
+      const E = SC.Widget.Events;
+      w = SC.Widget(f);
+      w.bind(E.READY, () => {
+        ready = true; w.setVolume(100);
+        w.getDuration((ms) => { d = ms; dur.textContent = fmt(ms); });
+        if (want) w.play();
+      });
+      w.bind(E.PLAY, () => set(true));
+      w.bind(E.PAUSE, () => set(false));
+      w.bind(E.FINISH, () => { set(false); bar.value = '0'; cur.textContent = '0:00'; });
+      w.bind(E.PLAY_PROGRESS, (e) => {
+        cur.textContent = fmt(e.currentPosition);
+        if (!seeking && d) bar.value = String(Math.round((e.currentPosition / d) * 1000));
       });
     };
-    const s = document.createElement('script');
-    s.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(s);
   };
   if (document.readyState === 'complete') init(); else addEventListener('load', init);
   btn.addEventListener('click', () => {
     if (!ready) { want = true; return; }
-    box.classList.contains('playing') ? player.pauseVideo() : player.playVideo();
+    playing ? w.pause() : w.play();
   });
-  bar.addEventListener('input', () => { seeking = true; const d = ready && player.getDuration(); if (d) cur.textContent = fmt((bar.value / 1000) * d); });
-  bar.addEventListener('change', () => { seeking = false; const d = ready && player.getDuration(); if (d) player.seekTo((bar.value / 1000) * d, true); });
-  setInterval(sync, 500);
+  bar.addEventListener('input', () => { seeking = true; if (d) cur.textContent = fmt((bar.value / 1000) * d); });
+  bar.addEventListener('change', () => { seeking = false; if (ready && d) w.seekTo((bar.value / 1000) * d); });
 })();

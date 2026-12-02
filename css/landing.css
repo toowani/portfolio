@@ -208,8 +208,8 @@ footer a:hover { color: var(--g900); }
 
 /* ---------- 히어로 대표곡: 한 줄 플레이어 (소리는 숨은 YouTube 플레이어, hub.js) ---------- */
 .track {
-  position: relative; margin-top: 20px; max-width: 560px;
-  display: grid; grid-template-columns: 48px auto 1fr 28px; grid-template-areas: "play title tl yt";
+  position: relative; margin-top: 20px; max-width: 620px;
+  display: grid; grid-template-columns: 48px auto 1fr auto; grid-template-areas: "play title tl yt";
   align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 16px; background: var(--g100);
 }
 .track-play { grid-area: play; position: relative; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; display: grid; place-items: center; background: none; color: #fff; }
@@ -229,9 +229,11 @@ footer a:hover { color: var(--g900); }
 .track-title small { font-size: 12px; font-weight: 700; color: var(--g500); margin-right: 2px; }
 .track-tl { grid-area: tl; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; font-weight: 600; color: var(--g500); font-variant-numeric: tabular-nums; }
 .track-bar { flex: 1; min-width: 0; height: 4px; accent-color: var(--blue); cursor: pointer; }
-.track-yt { grid-area: yt; display: grid; place-items: center; }
-.track-yt svg { width: 24px; height: 24px; }
+.track-yt { grid-area: yt; display: flex; align-items: center; gap: 6px; }
+.track-yt a { display: grid; place-items: center; border-radius: 6px; transition: transform .15s; }
+.track-yt a:hover { transform: scale(1.12); }
+.track-yt svg { width: 22px; height: 22px; }
 .track-player { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
 @media (max-width: 560px) {
-  .track { grid-template-columns: 48px 1fr 28px; grid-template-areas: "play title yt" "play tl tl"; row-gap: 2px; }
+  .track { grid-template-columns: 48px 1fr auto; grid-template-areas: "play title yt" "play tl tl"; row-gap: 2px; }
 }
