@@ -205,3 +205,8 @@ footer a:hover { color: var(--g900); }
   .ev > div { min-width: 0; }
 }
 @media (max-width: 480px) { .ev .nw { white-space: normal; } }
+
+/* ---------- 히어로 대표곡 (Spotify 임베드) ---------- */
+.track { margin-top: 20px; max-width: 520px; }
+.track-label { font-size: 14px; font-weight: 700; color: var(--g500); margin-bottom: 8px; }
+.track iframe { display: block; width: 100%; height: 80px; border: 0; border-radius: 12px; }
