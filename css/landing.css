@@ -345,3 +345,5 @@ html[data-theme="dark"] .org { background: #fff; } /* 회사·학교 로고는 �
   0% { opacity: 1; transform: translate(-50%, -50%) scale(.2); }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); }
 }
+
+.stage-emo.img { will-change: auto; } /* will-change면 처음(작게 등장할 때) 크기로 래스터를 고정해 커버가 흐려짐 */

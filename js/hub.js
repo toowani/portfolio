@@ -147,8 +147,11 @@
     cur.textContent = fmt(au.currentTime);
     if (!seeking && au.duration) bar.value = String(Math.round((au.currentTime / au.duration) * 1000));
   });
-  const play = () => au.play().catch(() => {});
-  box.querySelector('.track-title')?.addEventListener('pointerenter', () => { au.preload = 'auto'; }, { once: true }); // 가사 화면을 누르기 전에 미리 받아 둠
+  const play = () => au.play().then(() => true, () => false); // 재생이 실제로 시작되면 true
+  const tl = box.querySelector('.track-title');
+  au.addEventListener('waiting', () => tl?.classList.add('loading')); // 재생 중 버퍼가 비면 제목이 깜빡임
+  au.addEventListener('playing', () => tl?.classList.remove('loading'));
+  tl?.addEventListener('pointerenter', () => { au.preload = 'auto'; }, { once: true }); // 가사 화면을 누르기 전에 미리 받아 둠
   btn.addEventListener('click', () => (au.paused ? play() : au.pause()));
   bar.addEventListener('input', () => { seeking = true; if (au.duration) cur.textContent = fmt((bar.value / 1000) * au.duration); });
   bar.addEventListener('change', () => { seeking = false; if (au.duration) au.currentTime = (bar.value / 1000) * au.duration; });
@@ -165,7 +168,7 @@ function stage(box, nowMs, play) {
   const title = box.querySelector('.track-title');
   if (!title) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const CROC = 'img:assets/favicon.svg', COVER = 'img:assets/cover-pseudonecrosis.jpg?v=2';
+  const CROC = 'img:assets/favicon.svg', COVER = 'img:assets/cover-pseudonecrosis.jpg?v=3';
   // [[단어별 발음 시각(초)…] 또는 줄 시작, 글, 클래스]. 시각은 보컬 트랙(whisper 단어 시각 + 소리 시작점)에서 잰 값
   const L = [
     [[[0.00, 0.24, 0.36], 'back to basic'], [[0.63, 0.79, 0.95], 'do my race'], [[1.20, 1.48, 1.76], '여긴 아냐 어드벤쳐'], [[2.34, 2.68], '되겠지 미로']], ['🔙', '🏁', '🗺️', '🌀'],
@@ -195,6 +198,7 @@ function stage(box, nowMs, play) {
   ];
   // 0:25.6부터 앞 부분을 피치 낮춰 반복 → 배경에 크게 다시 흘림(보컬 엔벨로프 상관 0.69, 같은 속도)
   const REP = 25.6, REP_END = 48, BREAK = 50.9, BREAK_END = 90; // 브레이크 비트: 킥이 빠지는 0:51 ~ 소리가 줄어드는 1:30
+  const RISE = 46.5, RISE_TOP = 50.4; // riser: 음이 786Hz→1.8kHz로 올라가는 구간(스펙트럼 피크 추적), 50.4~50.9는 서브만 남는 틈
   const BGW = [];
   for (let k = 0; k < L.length - 2; k += 2) for (const [times, text] of L[k]) text.split(' ').forEach((w, wi) => BGW.push([times[wi] ?? times[0], w]));
   // 한 화면에 한 줄. 다음 줄까지 0.75초도 안 남는 짧은 줄만 다음 줄과 묶어 최대 두 줄
@@ -223,10 +227,27 @@ function stage(box, nowMs, play) {
     const el = document.createElement('span'); el.className = 'stage-emo';
     if (e.startsWith('img:')) { const im = new Image(); im.src = e.slice(4); im.alt = ''; el.append(im); el.classList.add('img'); } else el.textContent = e;
     view.append(el);
-    const sp = rnd(500, 1100), d = rnd(0, TAU);
-    return { el, born: performance.now() / 1000, a: rnd(0, TAU), rx: rnd(0.26, 0.46), ry: rnd(0.22, 0.42), ph: rnd(0, TAU), spin: rnd(-40, 40), vx: Math.cos(d) * sp, vy: Math.sin(d) * sp, x: 0, y: 0, rot: 0, swim: e === CROC };
+    const a = rnd(0, TAU), rx = rnd(0.26, 0.44), ry = rnd(0.22, 0.4);
+    return { el, born: performance.now() / 1000, a, rx, ry, ph: rnd(0, TAU), spin: rnd(-40, 40), x: Math.cos(a) * innerWidth * rx, y: Math.sin(a) * innerHeight * ry, vx: 0, vy: 0, rot: 0, w: 0, rad: 0, swim: e === CROC };
   };
-  let dly = 0;
+  let dly = 0, mouse = null, boomed = false;
+  // 커서(터치) 위치, 화면 가운데 기준
+  const aim = (ev) => { mouse = on ? { x: ev.clientX - innerWidth / 2, y: ev.clientY - innerHeight / 2 } : null; };
+  addEventListener('pointermove', aim, { passive: true }); addEventListener('pointerdown', aim, { passive: true });
+  addEventListener('pointerup', (ev) => { if (ev.pointerType !== 'mouse') mouse = null; });
+  document.addEventListener('pointerleave', () => { mouse = null; });
+  // 원(이모지) ↔ 상자(글자 줄·플레이어) 충돌: 밀어내고 법선 방향 속도를 반사
+  const hitBox = (c, b, e) => {
+    const qx = Math.max(b.l, Math.min(c.x, b.r)), qy = Math.max(b.t, Math.min(c.y, b.b));
+    let nx = c.x - qx, ny = c.y - qy, d = Math.hypot(nx, ny);
+    if (d >= c.rad) return;
+    if (d === 0) { // 중심이 상자 안: 가장 가까운 변 밖으로
+      const m = [c.x - b.l, b.r - c.x, c.y - b.t, b.b - c.y], i = m.indexOf(Math.min(...m));
+      nx = [-1, 1, 0, 0][i]; ny = [0, 0, -1, 1][i]; c.x += nx * (m[i] + c.rad); c.y += ny * (m[i] + c.rad);
+    } else { nx /= d; ny /= d; c.x += nx * (c.rad - d); c.y += ny * (c.rad - d); }
+    const vn = c.vx * nx + c.vy * ny;
+    if (vn < 0) { c.vx -= (1 + e) * vn * nx; c.vy -= (1 + e) * vn * ny; }
+  };
   const burst = ([, txt, lv, kind], k) => { // 차핑: 근처 글자를 잘라 반복 / delay: 한쪽으로 밀리며 옅어지는 메아리
     const el = document.createElement('span'); el.className = 'stage-chop' + (kind ? ' ' + kind : ''); el.textContent = txt;
     let x, y;
@@ -242,7 +263,7 @@ function stage(box, nowMs, play) {
     el.style.cssText = `--y:${rnd(-42, 42).toFixed(0)}vh;--d:${rnd(4, 6).toFixed(1)}s;--dir:${k % 2 ? 1 : -1}`;
     view.prepend(el); el.addEventListener('animationend', () => el.remove());
   };
-  let env, on = false, raf = 0, last = 0, pieces = [], view, groups = [], cur = -1, hint, eS = 0, bS = 0, hS = 0, kick = 0, kS = 0, lastI = -1;
+  let env = null, on = false, raf = 0, last = 0, pieces = [], view, groups = [], cur = -1, hint, eS = 0, bS = 0, hS = 0, kick = 0, kS = 0, lastI = -1;
   const level = (arr, f) => { const i = Math.floor(f), t = f - i; return ((arr[i] ?? 0) * (1 - t) + (arr[i + 1] ?? 0) * t) / 99; };
 
   const makeGroup = (gi) => {
@@ -354,24 +375,52 @@ function stage(box, nowMs, play) {
         s.el.style.opacity = (Math.min(1, p * 2) * (1 - q)).toFixed(3);
       }
     }
-    // 3) 반복 구간 이모지: 평소엔 가장자리를 돌고, 브레이크 비트에선 빠르게 화면 밖으로 나갔다 반대편에서 들어옴
-    const wild = t >= BREAK && t < BREAK_END;
-    for (const c of crowd) {
-      const p = clamp((T - c.born) / 0.6), e = back(p);
-      if (wild) {
-        const f = dt * (1 + kS), mx = W / 2 + 90, my = H / 2 + 90;
-        c.x += c.vx * f; c.y += c.vy * f;
-        if (c.x > mx) c.x = -mx; else if (c.x < -mx) c.x = mx;
-        if (c.y > my) c.y = -my; else if (c.y < -my) c.y = my;
-        c.rot += c.spin * 8 * dt;
-      } else {
-        const a = c.a + T * 0.2, k = ease(dt, 2);
-        c.x += (Math.cos(a) * W * c.rx - c.x) * k; c.y += (Math.sin(a) * H * c.ry + Math.sin(T * 1.6 + c.ph) * 14 - c.y) * k;
-        c.rot += (Math.sin(T + c.ph) * c.spin - c.rot) * k;
+    // 3) 반복 구간 이모지: 벽·글자·플레이어·서로·커서와 부딪히는 물리.
+    //    평소엔 가장자리 궤도로 끌리고, riser 동안 가운데로 점점 모였다가, 드랍에 사방으로 터지고 브레이크 동안 빠르게 튕김
+    if (crowd.length) {
+      const wild = t >= BREAK && t < BREAK_END, pull = t < BREAK ? clamp((t - RISE) / (RISE_TOP - RISE)) : 0, e = wild ? 0.95 : 0.6;
+      if (wild && !boomed) { boomed = true; for (const c of crowd) { const d = Math.hypot(c.x, c.y) || 1, v = rnd(1000, 1600); c.vx = (c.x / d) * v; c.vy = (c.y / d) * v; } }
+      if (t < BREAK) boomed = false;
+      const toBox = (r) => ({ l: r.left - W / 2, r: r.right - W / 2, t: r.top - H / 2, b: r.bottom - H / 2 });
+      const boxes = groups.filter((g) => g.out < 0).flatMap((g) => [...g.el.querySelectorAll('.stage-line')]).map((l) => l.getBoundingClientRect()).filter((r) => r.width).concat(box.getBoundingClientRect()).map(toBox);
+      for (const c of crowd) {
+        const p = clamp((T - c.born) / 0.6);
+        c.sc = back(p) * (1 + 0.3 * kS) * (wild ? 1.15 : 0.85);
+        c.w ||= c.el.offsetWidth; c.rad = c.w * 0.45 * c.sc;
+        if (wild) { // 속도를 일정하게 유지, 킥마다 가속
+          const sp = Math.hypot(c.vx, c.vy) || 1, g = 1 + ((750 * (1 + kS)) / sp - 1) * ease(dt, 3);
+          c.vx *= g; c.vy *= g; c.rot += c.spin * 8 * dt;
+        } else { // 궤도 목표점으로 끌리는 용수철. riser에서 목표가 가운데로 줄고 용수철이 세짐
+          const a = c.a + T * 0.2, sh = 1 - 0.7 * pull, k = 8 + 40 * pull, damp = 4 + 6 * pull;
+          const tx = Math.cos(a) * W * c.rx * sh, ty = Math.sin(a) * H * c.ry * sh + Math.sin(T * 1.6 + c.ph) * 14;
+          c.vx += ((tx - c.x) * k - c.vx * damp) * dt; c.vy += ((ty - c.y) * k - c.vy * damp) * dt;
+          c.rot += (Math.sin(T + c.ph) * c.spin - c.rot) * ease(dt, 2);
+        }
+        if (mouse) { // 커서 반경 안에 들면 반대편으로 튕겨 나감
+          const dx = c.x - mouse.x, dy = c.y - mouse.y, d = Math.hypot(dx, dy) || 1, R = c.rad + 60;
+          if (d < R) {
+            const nx = dx / d, ny = dy / d, add = Math.max(0, 700 - (c.vx * nx + c.vy * ny));
+            c.x = mouse.x + nx * R; c.y = mouse.y + ny * R; c.vx += nx * add; c.vy += ny * add;
+          }
+        }
+        const sp = Math.hypot(c.vx, c.vy); if (sp > 2500) { c.vx *= 2500 / sp; c.vy *= 2500 / sp; }
+        c.x += c.vx * dt; c.y += c.vy * dt;
       }
-      const sc = e * (1 + 0.3 * kS) * (wild ? 1.15 : 0.85);
-      c.el.style.transform = `translate(-50%,-50%) translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${c.rot.toFixed(1)}deg) scale(${sc.toFixed(3)})${c.swim ? ' scaleX(-1)' : ''}`;
-      c.el.style.opacity = Math.min(1, p * 2).toFixed(3);
+      for (let a = 0; a < crowd.length; a++) for (let b = a + 1; b < crowd.length; b++) { // 이모지끼리
+        const A = crowd[a], B = crowd[b], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy), R = A.rad + B.rad;
+        if (d >= R || d === 0) continue;
+        const nx = dx / d, ny = dy / d, o = (R - d) / 2, vn = (B.vx - A.vx) * nx + (B.vy - A.vy) * ny;
+        A.x -= nx * o; A.y -= ny * o; B.x += nx * o; B.y += ny * o;
+        if (vn < 0) { const j = (-(1 + e) * vn) / 2; A.vx -= j * nx; A.vy -= j * ny; B.vx += j * nx; B.vy += j * ny; }
+      }
+      for (const c of crowd) {
+        for (const b of boxes) hitBox(c, b, e);
+        const xm = W / 2 - c.rad, ym = H / 2 - c.rad; // 벽
+        if (c.x > xm) { c.x = xm; c.vx = -Math.abs(c.vx) * e; } else if (c.x < -xm) { c.x = -xm; c.vx = Math.abs(c.vx) * e; }
+        if (c.y > ym) { c.y = ym; c.vy = -Math.abs(c.vy) * e; } else if (c.y < -ym) { c.y = -ym; c.vy = Math.abs(c.vy) * e; }
+        c.el.style.transform = `translate(-50%,-50%) translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${c.rot.toFixed(1)}deg) scale(${c.sc.toFixed(3)})${c.swim ? ' scaleX(-1)' : ''}`;
+        c.el.style.opacity = Math.min(1, clamp((T - c.born) / 0.6) * 2).toFixed(3);
+      }
     }
     if (!on && moving < 0.1 && eS < 0.003) return stop();
     raf = requestAnimationFrame(frame);
@@ -396,20 +445,23 @@ function stage(box, nowMs, play) {
     pieces = []; groups = []; crowd = []; view?.remove(); hint?.remove();
     document.documentElement.classList.remove('staging');
   };
+  let envP;
+  const loadEnv = () => (envP ??= fetch('assets/pseudo-env.json').then((r) => r.json()).then((d) => ({ ...d, kickSet: new Set(d.kick) })).catch(() => null));
+  box.addEventListener('pointerenter', () => { loadEnv(); }, { once: true }); // 누르기 전에 미리 받아 둠
+  let waiting = false;
   const toggle = async () => {
-    if (!env) {
-      env = await fetch('assets/pseudo-env.json').then((r) => r.json()).catch(() => null);
-      if (env) env.kickSet = new Set(env.kick);
-    }
+    if (waiting) return;
     on = !on;
     if (hint) hint.hidden = !on;
-    if (on) {
-      title.classList.add('loading'); // 첫 재생은 음원을 받는 동안 기다렸다가, 소리가 나기 시작하면 넘어감
-      await play();
-      title.classList.remove('loading');
-      if (on && !pieces.length) start();
-    }
-    else for (const g of groups) if (g.out < 0) g.out = performance.now() / 1000;
+    if (!on) { for (const g of groups) if (g.out < 0) g.out = performance.now() / 1000; return; }
+    if (pieces.length) { play(); return; } // 나가는 중에 다시 누름
+    // 재생은 await 전에 시작해야 함: 사파리·크롬은 클릭 직후가 아니면 소리 재생을 막음 → 그러면 0초에 멈춘 채 첫 줄만 보임
+    waiting = true; title.classList.add('loading');
+    const [ok, data] = await Promise.all([play(), loadEnv()]);
+    waiting = false; title.classList.remove('loading');
+    env = data;
+    if (!ok) { on = false; if (hint) hint.hidden = true; return; }
+    if (on) start();
   };
   title.addEventListener('click', (ev) => { ev.preventDefault(); document.activeElement?.blur(); toggle(); });
   title.style.cursor = 'pointer';
