@@ -1,68 +1,35 @@
 {
- "generatedAt": "2026-12-03T07:25:14.996Z",
- "today": "2026-12-03",
+ "generatedAt": "2026-12-04T07:57:24.674Z",
+ "today": "2026-12-04",
  "sources": {
   "linkareer": {
    "ok": true,
-   "count": 50,
-   "fetchedAt": "2026-12-03T07:25:14.842Z"
+   "count": 52,
+   "fetchedAt": "2026-12-04T07:57:24.469Z"
   },
   "hola": {
    "ok": true,
    "count": 29,
-   "fetchedAt": "2026-12-03T07:25:14.842Z"
+   "fetchedAt": "2026-12-04T07:57:24.469Z"
   },
   "wevity": {
    "ok": true,
    "count": 33,
-   "fetchedAt": "2026-12-03T07:25:14.842Z"
+   "fetchedAt": "2026-12-04T07:57:24.469Z"
   },
   "devevent": {
    "ok": true,
    "count": 22,
-   "fetchedAt": "2026-12-03T07:25:14.842Z"
+   "fetchedAt": "2026-12-04T07:57:24.469Z"
   },
   "kstartup": {
    "ok": true,
    "count": 4,
-   "fetchedAt": "2026-12-03T07:25:14.842Z"
+   "fetchedAt": "2026-12-04T07:57:24.469Z"
   }
  },
- "count": 91,
+ "count": 92,
  "items": [
-  {
-   "id": "hola:6afc2ab341142deba622ff91",
-   "source": "hola",
-   "title": "[무료/창업] 아이디어를 MVP로, MVP가 첫 고객을 만나기까지🍊오렌지파크 해커톤",
-   "host": "스마일게이트 오렌지플래닛",
-   "url": "https://holaworld.io/hola-it/6afc2ab341142deba622ff91",
-   "officialUrl": "https://www.orangepark.or.kr/articles/A8345675?utm_source=hackathon&utm_medium=hola&utm_campaign=2612_Hackathon_promotion&utm_content=A8345675",
-   "applyStart": "2026-11-17",
-   "applyEnd": "2026-12-01",
-   "eventStart": "2026-12-05",
-   "eventEnd": "2026-12-05",
-   "postedAt": "2026-11-17",
-   "prize": null,
-   "place": "오프라인 · 서울특별시 강남구 역삼동 테헤란로 217 4층",
-   "target": null,
-   "sourceCategory": "해커톤",
-   "tags": [
-    "dev",
-    "startup"
-   ],
-   "sources": [
-    {
-     "source": "hola",
-     "url": "https://holaworld.io/hola-it/6afc2ab341142deba622ff91"
-    }
-   ],
-   "firstSeen": "2026-11-19",
-   "grade": "비추천",
-   "reasonTags": [
-    "지역 불가"
-   ],
-   "reasonText": "'서울' 지역 한정으로 보여요."
-  },
   {
    "id": "hola:6b0263096de791e55740961b",
    "source": "hola",
@@ -873,7 +840,7 @@
    "officialUrl": "https://www.tp.or.kr/tp-kr/bbs/i-151/detail.do?ntt_sn=3882",
    "applyStart": "2026-12-01",
    "applyEnd": "2026-12-09",
-   "postedAt": null,
+   "postedAt": "2026-12-04",
    "prize": "1천만원이하 · 1등 100만원",
    "place": null,
    "target": "기타",
@@ -883,6 +850,10 @@
     "video"
    ],
    "sources": [
+    {
+     "source": "linkareer",
+     "url": "https://linkareer.com/activity/369046"
+    },
     {
      "source": "wevity",
      "url": "https://www.wevity.com/?c=find&s=1&gub=1&gbn=view&ix=112601",
@@ -2947,6 +2918,34 @@
    "reasonText": "'문학' 키워드가 있지만 관심 분야 키워드도 같이 있어요."
   },
   {
+   "id": "linkareer:369081",
+   "source": "linkareer",
+   "title": "캠퍼스 불편수집소 대학생 창업 아이디어 공모전",
+   "host": "캠퍼스 불편수집소",
+   "url": "https://linkareer.com/activity/369081",
+   "officialUrl": null,
+   "applyStart": "2027-01-04",
+   "applyEnd": "2027-01-29",
+   "postedAt": "2026-12-04",
+   "prize": null,
+   "place": null,
+   "target": "대학생",
+   "sourceCategory": "기획/아이디어",
+   "tags": [
+    "startup"
+   ],
+   "sources": [
+    {
+     "source": "linkareer",
+     "url": "https://linkareer.com/activity/369081"
+    }
+   ],
+   "firstSeen": "2026-12-04",
+   "grade": "추천",
+   "reasonTags": [],
+   "reasonText": "관심 분야(창업)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
+  },
+  {
    "id": "wevity:112066",
    "source": "wevity",
    "title": "2026–27 스토리리그 AI 영상 예고편 공모전",
@@ -3203,6 +3202,37 @@
    "grade": "추천",
    "reasonTags": [],
    "reasonText": "관심 분야(해커톤)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
+  },
+  {
+   "id": "hola:6b11b27753fa2d80aed32d01",
+   "source": "hola",
+   "title": "Physical AI Hackathon Korea 2026",
+   "host": "Agora · Rokid",
+   "url": "https://holaworld.io/hola-it/6b11b27753fa2d80aed32d01",
+   "officialUrl": "https://luma.com/wjdcuwk4",
+   "applyStart": null,
+   "applyEnd": null,
+   "eventStart": "2026-12-06",
+   "eventEnd": "2026-12-06",
+   "postedAt": "2026-12-04",
+   "prize": null,
+   "place": "오프라인 · ",
+   "target": null,
+   "sourceCategory": "해커톤",
+   "tags": [
+    "dev",
+    "ai"
+   ],
+   "sources": [
+    {
+     "source": "hola",
+     "url": "https://holaworld.io/hola-it/6b11b27753fa2d80aed32d01"
+    }
+   ],
+   "firstSeen": "2026-12-04",
+   "grade": "추천",
+   "reasonTags": [],
+   "reasonText": "관심 분야(AI·해커톤)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
   }
  ]
 }
