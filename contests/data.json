@@ -1,34 +1,34 @@
 {
- "generatedAt": "2026-12-04T07:57:24.674Z",
- "today": "2026-12-04",
+ "generatedAt": "2026-12-04T20:52:49.780Z",
+ "today": "2026-12-05",
  "sources": {
   "linkareer": {
    "ok": true,
-   "count": 52,
-   "fetchedAt": "2026-12-04T07:57:24.469Z"
+   "count": 51,
+   "fetchedAt": "2026-12-04T20:52:49.568Z"
   },
   "hola": {
    "ok": true,
-   "count": 29,
-   "fetchedAt": "2026-12-04T07:57:24.469Z"
+   "count": 30,
+   "fetchedAt": "2026-12-04T20:52:49.568Z"
   },
   "wevity": {
    "ok": true,
-   "count": 33,
-   "fetchedAt": "2026-12-04T07:57:24.469Z"
+   "count": 32,
+   "fetchedAt": "2026-12-04T20:52:49.568Z"
   },
   "devevent": {
    "ok": true,
    "count": 22,
-   "fetchedAt": "2026-12-04T07:57:24.469Z"
+   "fetchedAt": "2026-12-04T20:52:49.568Z"
   },
   "kstartup": {
    "ok": true,
-   "count": 4,
-   "fetchedAt": "2026-12-04T07:57:24.469Z"
+   "count": 3,
+   "fetchedAt": "2026-12-04T20:52:49.568Z"
   }
  },
- "count": 92,
+ "count": 89,
  "items": [
   {
    "id": "hola:6b0263096de791e55740961b",
@@ -97,108 +97,23 @@
    "reasonText": "관심 분야(AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
   },
   {
-   "id": "linkareer:367871",
-   "source": "linkareer",
-   "title": "2026 K-스타트업 그랜드챌린지 (KSGC) COMEUP 데모데이",
-   "host": "중소벤처기업부",
-   "url": "https://linkareer.com/activity/367871",
-   "officialUrl": "https://ksgc.global/",
-   "applyStart": "2026-11-25",
-   "applyEnd": "2026-12-04",
-   "postedAt": "2026-11-30",
-   "prize": null,
-   "place": null,
-   "target": "대상 제한 없음",
-   "sourceCategory": "기획/아이디어",
-   "tags": [
-    "dev",
-    "startup"
-   ],
-   "sources": [
-    {
-     "source": "linkareer",
-     "url": "https://linkareer.com/activity/367871"
-    }
-   ],
-   "firstSeen": "2026-11-30",
-   "grade": "추천",
-   "reasonTags": [],
-   "reasonText": "자격 조건에 걸리는 내용이 안 보여요."
-  },
-  {
-   "id": "kstartup:179841",
-   "source": "kstartup",
-   "title": "2026년 초기창업패키지 로켓십 IR 경진대회 참가기업 모집 (4회차: 자율 분야)",
-   "host": "씨엔티테크(주)",
-   "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179841",
-   "officialUrl": null,
-   "applyStart": "2026-11-20",
-   "applyEnd": "2026-12-04",
-   "postedAt": "2026-11-24",
-   "prize": null,
-   "place": null,
-   "target": null,
-   "sourceCategory": "민간, 사업화",
-   "tags": [
-    "startup",
-    "dev"
-   ],
-   "sources": [
-    {
-     "source": "kstartup",
-     "url": "https://www.k-startup.go.kr/web/contents/bizpbanc-ongoing.do?schM=view&pbancSn=179841"
-    }
-   ],
-   "firstSeen": "2026-11-24",
-   "grade": "추천",
-   "reasonTags": [],
-   "reasonText": "관심 분야(창업)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
-  },
-  {
-   "id": "linkareer:368359",
-   "source": "linkareer",
-   "title": "2026년『여성창업 change-up 피칭 데이』참가자 모집 공고",
-   "host": "달구벌여성인력개발센터 창업지원팀",
-   "url": "https://linkareer.com/activity/368359",
-   "officialUrl": "https://w-startup.daegu.go.kr/business/343",
-   "applyStart": "2026-11-20",
-   "applyEnd": "2026-12-04",
-   "postedAt": "2026-12-02",
-   "prize": null,
-   "place": null,
-   "target": "대학생, 직장인/일반인",
-   "sourceCategory": "기획/아이디어",
-   "tags": [
-    "startup"
-   ],
-   "sources": [
-    {
-     "source": "linkareer",
-     "url": "https://linkareer.com/activity/368359"
-    }
-   ],
-   "firstSeen": "2026-12-02",
-   "grade": "추천",
-   "reasonTags": [],
-   "reasonText": "관심 분야(창업)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
-  },
-  {
-   "id": "wevity:112318",
-   "source": "wevity",
-   "title": "2027 MOBIS Robotics Challenge - 현대모비스 로보틱스 경진대회",
+   "id": "hola:6aff143f41142deba6279339",
+   "source": "hola",
+   "title": "2027 MOBIS Robotics Challenge",
    "host": "현대모비스",
-   "url": "https://www.wevity.com/?c=find&s=1&gub=1&gbn=view&ix=112318",
-   "officialUrl": "https://www.mobis-robotics-challenge.com/",
+   "url": "https://holaworld.io/hola-it/6aff143f41142deba6279339",
+   "officialUrl": "https://mobis-robotics-challenge.com/",
    "applyStart": "2026-11-09",
    "applyEnd": "2026-12-04",
+   "eventStart": null,
+   "eventEnd": null,
    "postedAt": "2026-11-20",
-   "prize": "5천만원~3천만원 · 1등 2,000만원",
+   "prize": null,
    "place": "오프라인 · ",
-   "target": "대학생, 기타",
-   "sourceCategory": "과학/공학",
+   "target": null,
+   "sourceCategory": "공모전",
    "tags": [
-    "dev",
-    "ai"
+    "dev"
    ],
    "sources": [
     {
@@ -206,53 +121,14 @@
      "url": "https://holaworld.io/hola-it/6aff143f41142deba6279339"
     },
     {
-     "source": "wevity",
-     "url": "https://www.wevity.com/?c=find&s=1&gub=1&gbn=view&ix=112318",
-     "_detail": {
-      "applyStart": "2026-11-09",
-      "applyEnd": "2026-12-04",
-      "prize": "5천만원~3천만원 · 1등 2,000만원",
-      "officialUrl": "https://www.mobis-robotics-challenge.com/",
-      "target": "대학생, 기타"
-     }
-    },
-    {
      "source": "devevent",
      "url": "https://mobis-robotics-challenge.com/"
     }
    ],
-   "firstSeen": "2026-11-17",
+   "firstSeen": "2026-12-05",
    "grade": "추천",
    "reasonTags": [],
    "reasonText": "자격 조건에 걸리는 내용이 안 보여요."
-  },
-  {
-   "id": "linkareer:367359",
-   "source": "linkareer",
-   "title": "사운드 오브 어스 - 2026 장애인식개선 AI 음원 공모전",
-   "host": "스터닝",
-   "url": "https://linkareer.com/activity/367359",
-   "officialUrl": null,
-   "applyStart": "2026-11-26",
-   "applyEnd": "2026-12-04",
-   "postedAt": "2026-11-26",
-   "prize": null,
-   "place": null,
-   "target": "대상 제한 없음",
-   "sourceCategory": "예체능/패션",
-   "tags": [
-    "ai"
-   ],
-   "sources": [
-    {
-     "source": "linkareer",
-     "url": "https://linkareer.com/activity/367359"
-    }
-   ],
-   "firstSeen": "2026-11-27",
-   "grade": "추천",
-   "reasonTags": [],
-   "reasonText": "관심 분야(AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
   },
   {
    "id": "hola:6aff13fe41142deba62792b2",
@@ -1442,7 +1318,7 @@
    "officialUrl": "http://www.gbse.or.kr/HOME/gbse/",
    "applyStart": "2026-11-27",
    "applyEnd": "2026-12-13",
-   "postedAt": null,
+   "postedAt": "2026-12-04",
    "prize": "1천만원이하 · 1등 150만원",
    "place": null,
    "target": "제한없음",
@@ -1452,6 +1328,10 @@
     "video"
    ],
    "sources": [
+    {
+     "source": "linkareer",
+     "url": "https://linkareer.com/activity/369259"
+    },
     {
      "source": "wevity",
      "url": "https://www.wevity.com/?c=find&s=1&gub=1&gbn=view&ix=112616",
@@ -2247,32 +2127,36 @@
    "reasonText": "관심 분야(AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
   },
   {
-   "id": "linkareer:365596",
+   "id": "linkareer:369171",
    "source": "linkareer",
-   "title": "[그린대로] AI 서비스 오픈 기념 이벤트",
-   "host": "크리스피드",
-   "url": "https://linkareer.com/activity/365596",
-   "officialUrl": "https://www.greendaero.go.kr/svc/rfph/guide/front/news/noticeDetail.do?seq=198490",
-   "applyStart": "2026-11-19",
-   "applyEnd": "2026-12-22",
-   "postedAt": "2026-11-19",
+   "title": "2026 LangChain Personal Agent Hackathon",
+   "host": "(주)인공지능팩토리",
+   "url": "https://linkareer.com/activity/369171",
+   "officialUrl": "https://aifactory.space/ko",
+   "applyStart": "2026-12-07",
+   "applyEnd": "2026-12-21",
+   "postedAt": "2026-12-04",
    "prize": null,
-   "place": null,
+   "place": "오프라인 · ",
    "target": "대상 제한 없음",
-   "sourceCategory": "기타",
+   "sourceCategory": "기획/아이디어, 과학/공학",
    "tags": [
-    "ai"
+    "dev"
    ],
    "sources": [
     {
      "source": "linkareer",
-     "url": "https://linkareer.com/activity/365596"
+     "url": "https://linkareer.com/activity/369171"
+    },
+    {
+     "source": "hola",
+     "url": "https://holaworld.io/hola-it/6b1303ad53fa2d80aed6bc65"
     }
    ],
-   "firstSeen": "2026-11-19",
+   "firstSeen": "2026-12-05",
    "grade": "추천",
    "reasonTags": [],
-   "reasonText": "관심 분야(AI)와 맞고 자격 조건에 걸리는 내용이 안 보여요."
+   "reasonText": "자격 조건에 걸리는 내용이 안 보여요."
   },
   {
    "id": "wevity:112295",
@@ -2714,6 +2598,37 @@
    "grade": "추천",
    "reasonTags": [],
    "reasonText": "자격 조건에 걸리는 내용이 안 보여요."
+  },
+  {
+   "id": "linkareer:369260",
+   "source": "linkareer",
+   "title": "ZENprep Global AI Marketing Challenge",
+   "host": "Zentryx",
+   "url": "https://linkareer.com/activity/369260",
+   "officialUrl": null,
+   "applyStart": "2026-12-04",
+   "applyEnd": "2027-01-02",
+   "postedAt": "2026-12-04",
+   "prize": null,
+   "place": null,
+   "target": "청소년, 대학생",
+   "sourceCategory": "광고/마케팅, 기획/아이디어",
+   "tags": [
+    "ai",
+    "dev"
+   ],
+   "sources": [
+    {
+     "source": "linkareer",
+     "url": "https://linkareer.com/activity/369260"
+    }
+   ],
+   "firstSeen": "2026-12-05",
+   "grade": "비추천",
+   "reasonTags": [
+    "대상 불가"
+   ],
+   "reasonText": "'청소년' 조건이라 지원 대상이 아니에요."
   },
   {
    "id": "linkareer:368430",
